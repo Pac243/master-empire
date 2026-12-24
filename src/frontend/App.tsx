@@ -181,6 +181,7 @@ function Header() {
                   <small className="drawer-subtitle">Formations &amp; Services</small>
                 </div>
               </div>
+              <button type="button" className="drawer-close" onClick={() => setOpen(false)} aria-label="Fermer le menu">×</button>
             </div>
             <div className="drawer-body">
               <div className="drawer-section-label">Menu</div>
