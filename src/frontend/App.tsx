@@ -292,6 +292,19 @@ function Home() {
   const [catalogError, setCatalogError] = useState('');
 
   useEffect(() => {
+    const interval = window.setInterval(() => {
+      setHomeImageIndex((current) => {
+        let next = current;
+        while (next === current) {
+          next = Math.floor(Math.random() * homeImages.length);
+        }
+        return next;
+      });
+    }, 4000);
+    return () => window.clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
     Promise.all([
       api<CatalogItem[]>('/api/catalog?type=formation'),
       api<CatalogItem[]>('/api/catalog?type=service')
