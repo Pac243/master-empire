@@ -3725,7 +3725,7 @@ footer .container {
     top: 0;
     bottom: 0;
     left: 0;
-    width: min(50vw, 300px);
+    width: min(84vw, 326px);
     height: 100dvh;
     max-height: 100dvh;
     display: flex;
