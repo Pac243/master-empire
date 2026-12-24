@@ -410,9 +410,8 @@ function Home() {
                 onClick={() => setSelectedPole(pole)}
                 aria-haspopup="dialog"
                 aria-label={`Ouvrir les détails de ${poleDetails[pole].title}`}
-              >
-                <span className="icon">{poleDetails[pole].icon}</span>
-                <h3>{poleDetails[pole].title}</h3>
+               >
+                 <h3>{poleDetails[pole].title}</h3>
                 <p>{poleDetails[pole].description}</p>
               </button>
             ))}
