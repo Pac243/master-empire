@@ -256,10 +256,10 @@ function Footer() {
           </div>
           <p>Apprendre, progresser et réussir avec des compétences concrètes.</p>
         </div>
-        <div><h3>Navigation</h3><Link to="/formations">Formations</Link><Link to="/services">Services</Link><Link to="/inscription">Inscription</Link></div>
+          <div><h3>Navigation</h3><Link to="/">Accueil</Link><Link to="/formations">Formations</Link><Link to="/services">Services</Link><Link to="/inscription">Inscription</Link></div>
         <div><h3>Contact</h3><a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noreferrer">WhatsApp : +243 995014865</a><a href="mailto:eliemubana737@gmail.com">eliemubana737@gmail.com</a></div>
       </div>
-      <p className="copyright">© {new Date().getFullYear()} Master Empire. Tous droits réservés.</p>
+      <p className="copyright">© 2027 Master Empire. Tous droits réservés.</p>
     </footer>
   );
 }
