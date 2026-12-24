@@ -6,6 +6,10 @@ const url = process.env.TURSO_DATABASE_URL ??
   `file:${resolve(process.cwd(), 'data', 'master-empire.db')}`;
 const authToken = process.env.TURSO_AUTH_TOKEN;
 
+if (!url) {
+  throw new Error('TURSO_DATABASE_URL est requise.');
+}
+
 const client: Client = createClient({
   url,
   authToken,
@@ -59,24 +63,35 @@ export const db = {
   }
 };
 
+async function columnExists(table: string, column: string): Promise<boolean> {
+  const result = await execute(`PRAGMA table_info(${table})`);
+  return result.rows.some((col: any) => col.name === column);
+}
+
 async function initializeSchema() {
-  const schema = readFileSync(resolve(process.cwd(), 'db/schema.sql'), 'utf8');
-  await client.executeMultiple(schema);
-
-  const registrationColumns = await execute('PRAGMA table_info(registrations)');
-  if (!registrationColumns.rows.some((column) => column.name === 'user_id')) {
-    await execute('ALTER TABLE registrations ADD COLUMN user_id INTEGER REFERENCES users(id) ON DELETE SET NULL');
-  }
-  await execute('CREATE INDEX IF NOT EXISTS idx_registrations_user ON registrations(user_id)');
-
-  const userColumns = await execute('PRAGMA table_info(users)');
-  if (!userColumns.rows.some((column) => column.name === 'status')) {
-    await execute("ALTER TABLE users ADD COLUMN status TEXT NOT NULL DEFAULT 'actif' CHECK (status IN ('actif', 'suspendu'))");
+  try {
+    const schema = readFileSync(resolve(process.cwd(), 'db/schema.sql'), 'utf8');
+    await client.executeMultiple(schema);
+  } catch (error) {
+    console.error('Erreur initialisation schéma:', error);
   }
 
-  const messageColumns = await execute('PRAGMA table_info(messages)');
-  if (!messageColumns.rows.some((column) => column.name === 'file_url')) {
-    await execute('ALTER TABLE messages ADD COLUMN file_url TEXT');
+  // migrations défensives
+  if (await columnExists('registrations', 'user_id') === false) {
+    try { await execute('ALTER TABLE registrations ADD COLUMN user_id INTEGER REFERENCES users(id) ON DELETE SET NULL'); } catch {}
+  }
+  try { await execute('CREATE INDEX IF NOT EXISTS idx_registrations_user ON registrations(user_id)'); } catch {}
+
+  if (await columnExists('users', 'status') === false) {
+    try { await execute("ALTER TABLE users ADD COLUMN status TEXT NOT NULL DEFAULT 'actif' CHECK (status IN ('actif', 'suspendu'))"); } catch {}
+  }
+
+  if (await columnExists('messages', 'file_url') === false) {
+    try { await execute('ALTER TABLE messages ADD COLUMN file_url TEXT'); } catch {}
+  }
+
+  if (await columnExists('users', 'updated_at') === false) {
+    try { await execute('ALTER TABLE users ADD COLUMN updated_at TEXT DEFAULT CURRENT_TIMESTAMP'); } catch {}
   }
 }
 
@@ -109,16 +124,20 @@ const seedItems = [
 ] as const;
 
 async function initializeSeed() {
-  const count = await db.prepare('SELECT COUNT(*) AS count FROM catalog_items').get() as { count: number };
-  if (count.count === 0) {
-    await db.batch(seedItems.map((row) => ({
-      sql: `
-        INSERT INTO catalog_items
-          (type, category, title, short_description, details, duration, level, price)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-      `,
-      args: [...row]
-    })));
+  try {
+    const count = await db.prepare('SELECT COUNT(*) AS count FROM catalog_items').get() as { count: number };
+    if (count.count === 0) {
+      await db.batch(seedItems.map((row) => ({
+        sql: `
+          INSERT INTO catalog_items
+            (type, category, title, short_description, details, duration, level, price)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        `,
+        args: [...row]
+      })));
+    }
+  } catch (error) {
+    console.error('Erreur seed:', error);
   }
 }
 
