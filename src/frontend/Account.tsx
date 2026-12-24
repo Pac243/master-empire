@@ -282,7 +282,17 @@ export function Account() {
                 <p>Retrouvez ici vos demandes, leur statut et les réponses de Master Empire.</p>
               </div>
               <div ref={notificationRef} className="notification-bell-wrap">
-                <button type="button" className="notification-bell" onClick={() => setNotificationsOpen(!notificationsOpen)} aria-label="Voir les notifications" aria-expanded={notificationsOpen}>
+                <button type="button" className="notification-bell" onClick={async () => {
+  const next = !notificationsOpen;
+  setNotificationsOpen(next);
+  if (next) {
+    try {
+      await api('/api/account/messages/read', { method: 'POST' });
+      const unread = await api<{ messages: number; announcements: number }>('/api/account/unread-count');
+      setUnreadCount(unread);
+    } catch {}
+  }
+}} aria-label="Voir les notifications" aria-expanded={notificationsOpen}>
                   <span aria-hidden="true">🔔</span>
                   {unreadCount.messages + unreadCount.announcements > 0 && <b>{unreadCount.messages + unreadCount.announcements}</b>}
                 </button>
@@ -292,14 +302,14 @@ export function Account() {
                       <button type="button" className="notification-close" onClick={() => setNotificationsOpen(false)} aria-label="Fermer">×</button>
                       <div className="notification-header">
                         <span>Notifications</span>
-                        <h2>Nouveautés & messages</h2>
+                        <h2>Notifications</h2>
                       </div>
                       <div className="notification-list">
                         {chatMessages.length === 0 && announcements.length === 0 ? (
                           <p className="notification-empty">Aucune notification pour le moment.</p>
                         ) : (
                           <>
-                            {chatMessages.map((message) => (
+                            {chatMessages.filter((m) => m.sender === 'admin').map((message) => (
                               <article key={message.id} className={`notification-item ${message.sender === 'admin' ? 'unread' : 'read'}`}>
                                 <div className="notification-item-meta">
                                   <span>{message.sender === 'admin' ? 'Master Empire' : 'Vous'}</span>

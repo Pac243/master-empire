@@ -89,6 +89,7 @@ async function initializeSchema() {
   if (await columnExists('messages', 'file_url') === false) {
     try { await execute('ALTER TABLE messages ADD COLUMN file_url TEXT'); } catch {}
   }
+  try { await execute('CREATE TABLE IF NOT EXISTS message_reads (user_id INTEGER NOT NULL, message_id INTEGER NOT NULL, PRIMARY KEY(user_id, message_id))'); } catch {}
 
   if (await columnExists('users', 'updated_at') === false) {
     try { await execute('ALTER TABLE users ADD COLUMN updated_at TEXT DEFAULT CURRENT_TIMESTAMP'); } catch {}

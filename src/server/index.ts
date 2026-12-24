@@ -400,9 +400,18 @@ app.post('/api/account/messages', requireUser, async (req, res) => {
   res.status(201).json({ id: Number(result.lastInsertRowid) });
 });
 
+app.post('/api/account/messages/read', requireUser, async (req, res) => {
+  const userId = getUserId(req);
+  const rows = await db.prepare(`SELECT id FROM messages WHERE user_id = ? AND sender = 'admin'`).all(userId) as { id: number }[];
+  for (const row of rows) {
+    await db.prepare(`INSERT OR IGNORE INTO message_reads (user_id, message_id) VALUES (?, ?)`).run(userId, row.id);
+  }
+  res.json({ ok: true });
+});
+
 app.get('/api/account/unread-count', requireUser, async (req, res) => {
   const [msgResult, annResult] = await Promise.all([
-    db.prepare(`SELECT COUNT(*) AS count FROM messages WHERE user_id = ? AND sender = 'admin'`).all(getUserId(req)),
+    db.prepare(`SELECT COUNT(*) AS count FROM messages m WHERE m.user_id = ? AND m.sender = 'admin' AND NOT EXISTS (SELECT 1 FROM message_reads r WHERE r.user_id = ? AND r.message_id = m.id)`).all(getUserId(req), getUserId(req)),
     db.prepare(`SELECT COUNT(*) AS count FROM announcements a LEFT JOIN announcement_reads ar ON ar.announcement_id = a.id AND ar.user_id = ? WHERE ar.user_id IS NULL`).all(getUserId(req))
   ]);
   const msgCount = (msgResult as { count: number }[])[0].count;
