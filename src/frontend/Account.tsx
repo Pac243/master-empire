@@ -129,6 +129,8 @@ export function Account() {
 
   useEffect(() => {
     if (!notificationsOpen) return;
+    document.body.style.overflow = 'hidden';
+    document.body.style.touchAction = 'none';
     const onPointerDown = (event: MouseEvent) => {
       if (notificationRef.current && !notificationRef.current.contains(event.target as Node)) {
         setNotificationsOpen(false);
@@ -140,6 +142,8 @@ export function Account() {
     document.addEventListener('mousedown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
     return () => {
+      document.body.style.overflow = '';
+      document.body.style.touchAction = '';
       document.removeEventListener('mousedown', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);
     };
@@ -163,24 +167,6 @@ export function Account() {
       window.clearInterval(interval);
     };
   }, [user]);
-
-  useEffect(() => {
-    if (!notificationsOpen) return;
-    const onPointerDown = (event: MouseEvent) => {
-      if (notificationRef.current && !notificationRef.current.contains(event.target as Node)) {
-        setNotificationsOpen(false);
-      }
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setNotificationsOpen(false);
-    };
-    document.addEventListener('mousedown', onPointerDown);
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', onPointerDown);
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [notificationsOpen]);
 
   useEffect(() => {
     if (!user) return;

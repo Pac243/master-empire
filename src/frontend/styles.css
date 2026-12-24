@@ -5935,3 +5935,39 @@ select,
 textarea {
   font-size: 16px !important;
 }
+
+/* ============================================================
+   SCROLL LOCK — quand une fenêtre modale est ouverte,
+   le fond ne scroll plus, seul le contenu de la fenêtre scrolle
+   ============================================================ */
+body.scroll-locked,
+html.scroll-locked {
+  overflow: hidden !important;
+  position: fixed !important;
+  width: 100% !important;
+  touch-action: none !important;
+}
+
+/* Le contenu à l'intérieur des modales peut scroller indépendamment */
+.modal-backdrop,
+.menu-overlay.open,
+.notification-backdrop,
+.user-detail-backdrop,
+.account-panel-modal {
+  overflow: hidden !important;
+}
+
+.modal-backdrop > *,
+.menu-overlay.open > *,
+.notification-backdrop > *,
+.user-detail-backdrop > *,
+.account-panel-modal > * {
+  overflow-y: auto !important;
+  max-height: 100vh !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+/* Empêcher le scroll du fond quand un modal est ouvert (backup JS) */
+body.has-modal-open {
+  overflow: hidden !important;
+}
