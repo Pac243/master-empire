@@ -490,8 +490,7 @@ app.get('/api/admin/chat/users', requireAdmin, async (_req, res) => {
       (SELECT message FROM messages WHERE user_id = u.id ORDER BY created_at DESC LIMIT 1) AS last_message,
       (SELECT created_at FROM messages WHERE user_id = u.id ORDER BY created_at DESC LIMIT 1) AS last_message_at
     FROM users u
-    WHERE EXISTS (SELECT 1 FROM messages WHERE user_id = u.id)
-    ORDER BY last_message_at DESC
+    ORDER BY last_message_at DESC NULLS LAST, u.created_at DESC
   `).all();
   res.json(rows);
 });

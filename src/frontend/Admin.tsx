@@ -426,6 +426,10 @@ export function Admin() {
               <div className="user-detail-grid"><span><b>Téléphone</b>{userDetails.user.phone}</span><span><b>E-mail</b>{userDetails.user.email}</span><span><b>Statut</b>{userDetails.user.status}</span><span><b>Compte créé</b>{new Date(userDetails.user.created_at).toLocaleString('fr-FR')}</span></div>
               <h3>Demandes de l’utilisateur</h3>
               <div className="user-detail-registrations">{userDetails.registrations.length === 0 ? <p>Aucune demande enregistrée.</p> : userDetails.registrations.map((registration) => <article key={registration.id}><span>{registration.item_type}</span><b>{registration.item_title}</b><small>{registration.status} · {new Date(registration.created_at).toLocaleString('fr-FR')}</small></article>)}</div>
+              <div className="user-detail-actions" style={{ marginTop: 18, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                <button type="button" className="btn btn-primary" onClick={() => { setSelectedChatUser(userDetails.user.id); setSelectedUser(null); }}>Envoyer un message</button>
+                <a className="btn btn-whatsapp" href={`https://wa.me/243844092544?text=${encodeURIComponent(`Bonjour ${userDetails.user.full_name}, c'est Master Empire. Nous vous écrivons concernant votre compte.`)}`} target="_blank" rel="noreferrer">Contacter sur WhatsApp</a>
+              </div>
             </section>
           </div>
         )}

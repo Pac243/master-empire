@@ -5028,3 +5028,114 @@ footer .container {
     display: none;
   }
 }
+
+/* Mobile — éviter tout dépassement et ajuster les hauteurs */
+@media (max-width: 767px) {
+  .hero {
+    padding: 32px 0 60px;
+  }
+
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+
+  .hero-grid > div:first-child {
+    margin-top: 0;
+  }
+
+  .modern-showcase {
+    margin-top: 0;
+    max-width: 100%;
+  }
+
+  .hero-photo {
+    aspect-ratio: 1 / 1;
+  }
+
+  .hero h1 {
+    font-size: clamp(24px, 10vw, 40px);
+  }
+
+  .eyebrow {
+    font-size: 15px;
+    letter-spacing: 2px;
+  }
+
+  .registration-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .registration-grid aside {
+    position: static;
+  }
+
+  .admin-shell {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .admin-main {
+    padding: 16px;
+  }
+
+  .responsive-table {
+    font-size: 13px;
+  }
+
+  .responsive-table th,
+  .responsive-table td {
+    padding: 10px 8px;
+  }
+
+  .admin-panel {
+    padding: 16px;
+  }
+
+  .panel-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .admin-chat-layout {
+    flex-direction: column;
+  }
+
+  .admin-chat-conversation {
+    height: 300px;
+  }
+
+  .user-detail-modal {
+    width: calc(100% - 32px);
+    padding: 24px;
+  }
+
+  .whatsapp-float,
+  .gmail-float {
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    right: 14px;
+  }
+
+  .live-clock-content {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    text-align: center;
+  }
+
+  .live-clock-day {
+    justify-self: center;
+    text-align: center;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  html {
+    overflow-x: clip;
+  }
+}
