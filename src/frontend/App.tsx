@@ -292,15 +292,6 @@ function Home() {
   const [catalogError, setCatalogError] = useState('');
 
   useEffect(() => {
-    const interval = window.setInterval(() => {
-      setHomeImageIndex((current) =>
-        (current + 1 + Math.floor(Math.random() * (homeImages.length - 1))) % homeImages.length
-      );
-    }, 5000);
-    return () => window.clearInterval(interval);
-  }, []);
-
-  useEffect(() => {
     Promise.all([
       api<CatalogItem[]>('/api/catalog?type=formation'),
       api<CatalogItem[]>('/api/catalog?type=service')
@@ -555,11 +546,6 @@ function DetailModal({ item, onClose }: { item: CatalogItem; onClose: () => void
         <span className="modal-category">{item.category}</span>
         <h2 id="formation-modal-title">{item.title}</h2>
         <p className="modal-description">{item.short_description}</p>
-        <div className="modal-details">
-          <span><b>Niveau</b>{item.level ?? 'Tous niveaux'}</span>
-          {item.duration && <span><b>Durée</b>{item.duration}</span>}
-          <span><b>Prix</b>{item.price ?? 'Sur devis'}</span>
-        </div>
         <div className="modal-full-description"><h3>Description complète</h3><p>{item.details}</p></div>
         <Link className="btn btn-primary" to={`/inscription?type=${item.type}&id=${item.id}&title=${encodeURIComponent(item.title)}`}>Choisir cette offre</Link>
       </section>
