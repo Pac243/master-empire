@@ -4,6 +4,7 @@ import session from 'express-session';
 import helmet from 'helmet';
 import bcrypt from 'bcryptjs';
 import { EventEmitter } from 'node:events';
+import crypto from 'node:crypto';
 import { resolve } from 'node:path';
 import { existsSync, readFileSync } from 'node:fs';
 import { z } from 'zod';
@@ -48,8 +49,16 @@ app.use(
   })
 );
 
+const adminSecret = process.env.SESSION_SECRET ?? 'developpement-local-master-empire';
+const adminToken = (value = 'admin') => crypto.createHmac('sha256', adminSecret).update(value).digest('hex');
+const getCookie = (req: Request, name: string) => {
+  const raw = req.headers.cookie ?? '';
+  const match = raw.split(';').map((p) => p.trim()).find((p) => p.startsWith(`${name}=`));
+  return match ? decodeURIComponent(match.slice(name.length + 1)) : '';
+};
+
 const requireAdmin = (req: Request, res: Response, next: NextFunction) => {
-  if (!req.session.admin) return res.status(401).json({ error: 'Authentification requise.' });
+  if (getCookie(req, 'admin_token') !== adminToken()) return res.status(401).json({ error: 'Authentification requise.' });
   next();
 };
 
@@ -410,18 +419,14 @@ app.post('/api/admin/login', async (req, res) => {
   if (password.length < 8 || !(await bcrypt.compare(password, passwordHash))) {
     return res.status(401).json({ error: 'Identifiants incorrects.' });
   }
-  req.session.regenerate((error) => {
-    if (error) return res.status(500).json({ error: 'Impossible de démarrer la session.' });
-    req.session.admin = true;
-    req.session.save((saveError) => {
-      if (saveError) return res.status(500).json({ error: 'Impossible de sauvegarder la session.' });
-      res.json({ authenticated: true });
-    });
-  });
+  const secure = process.env.NODE_ENV === 'production';
+  res.setHeader('Set-Cookie', `admin_token=${adminToken()}; Path=/; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}; Max-Age=28800`);
+  res.json({ authenticated: true });
 });
 
 app.post('/api/admin/logout', requireAdmin, (req, res) => {
-  req.session.destroy(() => res.json({ authenticated: false }));
+  res.setHeader('Set-Cookie', 'admin_token=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0');
+  res.json({ authenticated: false });
 });
 
 app.get('/api/admin/me', requireAdmin, (_req, res) => res.json({ authenticated: true }));
