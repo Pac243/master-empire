@@ -63,8 +63,13 @@ const requireAdmin = (req: Request, res: Response, next: NextFunction) => {
 };
 
 const requireUser = (req: Request, res: Response, next: NextFunction) => {
-  if (!req.session.userId) return res.status(401).json({ error: 'Connexion requise.' });
+  if (!getUserId(req)) return res.status(401).json({ error: 'Connexion requise.' });
   next();
+};
+const getUserId = (req: Request): number | null => {
+  const raw = getCookie(req, 'user_token');
+  const n = Number(raw);
+  return Number.isInteger(n) && n > 0 ? n : null;
 };
 
 const registrationSchema = z.object({
@@ -231,7 +236,7 @@ app.post('/api/registrations', async (req, res) => {
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     data.fullName, data.phone, data.email, data.itemType, data.itemId,
-    data.itemTitle, data.currentLevel, data.preferredSchedule, req.session.userId ?? null
+    data.itemTitle, data.currentLevel, data.preferredSchedule, getUserId(req) ?? null
   );
   eventBus.emit('change', 'registration');
   const whatsappNotification = await sendWhatsAppRegistrationNotification(data);
@@ -258,16 +263,11 @@ app.post('/api/account/signup', async (req, res) => {
     VALUES (?, ?, ?, ?)
   `).run(data.fullName, data.phone, email, passwordHash);
   const userId = Number(result.lastInsertRowid);
-  req.session.regenerate((error) => {
-    if (error) return res.status(500).json({ error: 'Impossible de créer la session.' });
-    req.session.userId = userId;
-    req.session.save((saveError) => {
-      if (saveError) return res.status(500).json({ error: 'Impossible de sauvegarder la session.' });
-      res.status(201).json({
-        authenticated: true,
-        user: { id: userId, fullName: data.fullName, phone: data.phone, email }
-      });
-    });
+  const secure = process.env.NODE_ENV === 'production';
+  res.setHeader('Set-Cookie', `user_token=${userId}; Path=/; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}; Max-Age=2592000`);
+  res.status(201).json({
+    authenticated: true,
+    user: { id: userId, fullName: data.fullName, phone: data.phone, email }
   });
 });
 
@@ -283,28 +283,24 @@ app.post('/api/account/login', async (req, res) => {
   if (!user || user.status !== 'actif' || !(await bcrypt.compare(parsed.data.password, user.password_hash))) {
     return res.status(401).json({ error: 'E-mail ou mot de passe incorrect.' });
   }
-  req.session.regenerate((error) => {
-    if (error) return res.status(500).json({ error: 'Impossible de créer la session.' });
-    req.session.userId = user.id;
-    req.session.save((saveError) => {
-      if (saveError) return res.status(500).json({ error: 'Impossible de sauvegarder la session.' });
-      res.json({
-        authenticated: true,
-        user: serializeAccountUser(user)
-      });
-    });
+  const secure = process.env.NODE_ENV === 'production';
+  res.setHeader('Set-Cookie', `user_token=${user.id}; Path=/; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}; Max-Age=2592000`);
+  res.json({
+    authenticated: true,
+    user: serializeAccountUser(user)
   });
 });
 
 app.post('/api/account/logout', requireUser, (req, res) => {
-  req.session.destroy(() => res.json({ authenticated: false }));
+  res.setHeader('Set-Cookie', 'user_token=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0');
+  res.json({ authenticated: false });
 });
 
 app.get('/api/account/me', requireUser, async (req, res) => {
   const user = await db.prepare(`
     SELECT id, full_name, phone, email
     FROM users WHERE id = ?
-  `).get(req.session.userId) as
+  `).get(getUserId(req)) as
     | AccountDbUser
     | undefined;
   if (!user) return res.status(401).json({ error: 'Compte introuvable.' });
@@ -318,7 +314,7 @@ app.get('/api/account/registrations', requireUser, async (req, res) => {
   const rows = await db.prepare(`
     SELECT id, item_type, item_title, current_level, preferred_schedule, status, created_at
     FROM registrations WHERE user_id = ? ORDER BY created_at DESC
-  `).all(req.session.userId);
+  `).all(getUserId(req));
   res.json(rows);
 });
 
@@ -330,7 +326,7 @@ app.get('/api/account/announcements', requireUser, async (req, res) => {
     LEFT JOIN announcement_reads ar
       ON ar.announcement_id = a.id AND ar.user_id = ?
     ORDER BY a.created_at DESC
-  `).all(req.session.userId);
+  `).all(getUserId(req));
   res.json(rows);
 });
 
@@ -338,7 +334,7 @@ app.post('/api/account/announcements/:id/read', requireUser, async (req, res) =>
   await db.prepare(`
     INSERT OR IGNORE INTO announcement_reads (user_id, announcement_id)
     VALUES (?, ?)
-  `).run(req.session.userId, Number(req.params.id));
+  `).run(getUserId(req), Number(req.params.id));
   res.json({ read: true });
 });
 
@@ -350,7 +346,7 @@ app.get('/api/account/groups', requireUser, async (req, res) => {
     JOIN group_members gm ON gm.group_id = g.id
     WHERE gm.user_id = ?
     ORDER BY g.created_at DESC
-  `).all(req.session.userId);
+  `).all(getUserId(req));
   res.json(rows);
 });
 
@@ -358,7 +354,7 @@ app.get('/api/account/groups/:id/messages', requireUser, async (req, res) => {
   const groupId = Number(req.params.id);
   const member = await db.prepare(`
     SELECT 1 FROM group_members WHERE group_id = ? AND user_id = ?
-  `).get(groupId, req.session.userId);
+  `).get(groupId, getUserId(req));
   if (!member) return res.status(403).json({ error: 'Vous ne faites pas partie de ce groupe.' });
   const rows = await db.prepare(`
     SELECT gm.id, gm.sender_type, gm.message, gm.created_at,
@@ -376,12 +372,12 @@ app.post('/api/account/groups/:id/messages', requireUser, async (req, res) => {
   const groupId = Number(req.params.id);
   const member = await db.prepare(`
     SELECT 1 FROM group_members WHERE group_id = ? AND user_id = ?
-  `).get(groupId, req.session.userId);
+  `).get(groupId, getUserId(req));
   if (!member) return res.status(403).json({ error: 'Vous ne faites pas partie de ce groupe.' });
   const result = await db.prepare(`
     INSERT INTO group_messages (group_id, user_id, sender_type, message)
     VALUES (?, ?, 'user', ?)
-  `).run(groupId, req.session.userId, parsed.data.message);
+  `).run(groupId, getUserId(req), parsed.data.message);
   eventBus.emit('change', 'group');
   res.status(201).json({ id: Number(result.lastInsertRowid) });
 });
@@ -390,7 +386,7 @@ app.get('/api/account/messages', requireUser, async (req, res) => {
   const rows = await db.prepare(`
     SELECT id, sender, message, created_at
     FROM messages WHERE user_id = ? ORDER BY created_at ASC
-  `).all(req.session.userId);
+  `).all(getUserId(req));
   res.json(rows);
 });
 
@@ -399,15 +395,15 @@ app.post('/api/account/messages', requireUser, async (req, res) => {
   if (!parsed.success) return res.status(400).json({ error: 'Veuillez écrire un message.' });
   const result = await db.prepare(`
     INSERT INTO messages (user_id, sender, message, file_url) VALUES (?, 'user', ?, ?)
-  `).run(req.session.userId, parsed.data.message, parsed.data.fileUrl ?? null);
+  `).run(getUserId(req), parsed.data.message, parsed.data.fileUrl ?? null);
   eventBus.emit('change', 'chat');
   res.status(201).json({ id: Number(result.lastInsertRowid) });
 });
 
 app.get('/api/account/unread-count', requireUser, async (req, res) => {
   const [msgResult, annResult] = await Promise.all([
-    db.prepare(`SELECT COUNT(*) AS count FROM messages WHERE user_id = ? AND sender = 'admin'`).all(req.session.userId),
-    db.prepare(`SELECT COUNT(*) AS count FROM announcements a LEFT JOIN announcement_reads ar ON ar.announcement_id = a.id AND ar.user_id = ? WHERE ar.user_id IS NULL`).all(req.session.userId)
+    db.prepare(`SELECT COUNT(*) AS count FROM messages WHERE user_id = ? AND sender = 'admin'`).all(getUserId(req)),
+    db.prepare(`SELECT COUNT(*) AS count FROM announcements a LEFT JOIN announcement_reads ar ON ar.announcement_id = a.id AND ar.user_id = ? WHERE ar.user_id IS NULL`).all(getUserId(req))
   ]);
   const msgCount = (msgResult as { count: number }[])[0].count;
   const annCount = (annResult as { count: number }[])[0].count;
