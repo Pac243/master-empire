@@ -78,7 +78,6 @@ const poleDetails: Record<PoleKey, {
 function Header() {
   const [open, setOpen] = useState(false);
   const [accountMenu, setAccountMenu] = useState(false);
-  const [accountModalOpen, setAccountModalOpen] = useState(false);
   const accountMenuRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
 
@@ -184,42 +183,24 @@ function Header() {
               </div>
             </div>
             <div className="drawer-body">
+              <div className="drawer-section-label">Menu</div>
               <ul className="drawer-list">
-                <li>
-                  <button type="button" className="drawer-cta-link" onClick={() => { setOpen(false); setAccountModalOpen(true); }}>
-                    <span>Créer un compte</span>
-                  </button>
-                </li>
-                <li>
-                  <Link to="/admin" onClick={() => setOpen(false)} className="drawer-admin-link">
-                    <img className="admin-avatar" src="/mr-pac.jpg" alt="" /><span>Mr PAC</span><b className="drawer-badge">Admin</b>
-                  </Link>
-                </li>
+                <li><NavLink to="/" end onClick={() => setOpen(false)}><span>Accueil</span></NavLink></li>
+                <li><NavLink to="/formations" onClick={() => setOpen(false)}><span>Formations</span></NavLink></li>
+                <li><NavLink to="/services" onClick={() => setOpen(false)}><span>Services</span></NavLink></li>
+                <li><NavLink to="/inscription" onClick={() => setOpen(false)} className="drawer-cta-link"><span>S'inscrire</span></NavLink></li>
+              </ul>
+              <div className="drawer-section-label">Votre espace</div>
+              <ul className="drawer-list">
+                <li><Link to="/compte" onClick={() => setOpen(false)}><span>Créer un compte</span></Link></li>
+                <li><Link to="/compte?mode=login" onClick={() => setOpen(false)}><span>J’ai déjà un compte</span></Link></li>
+                <li><Link to="/admin" onClick={() => setOpen(false)} className="drawer-admin-link"><img className="admin-avatar" src="/mr-pac.jpg" alt="" /><span>Mr PAC</span><b className="drawer-badge">Admin</b></Link></li>
               </ul>
             </div>
             <div className="drawer-footer">
               <div className="drawer-footer-line" aria-hidden="true" />
               <p>Apprendre, progresser et réussir avec des compétences concrètes.</p>
             </div>
-
-            {accountModalOpen && (
-              <div className="account-modal-overlay" onClick={() => setAccountModalOpen(false)}>
-                <div className="account-modal" onClick={(event) => event.stopPropagation()}>
-                  <button type="button" className="account-modal-close" onClick={() => setAccountModalOpen(false)} aria-label="Fermer">×</button>
-                  <span className="account-modal-category">Accès à votre espace</span>
-                  <h2 className="account-modal-title">Créer un compte</h2>
-                  <p className="account-modal-description">Choisissez une option pour continuer.</p>
-                  <div className="account-modal-actions">
-                    <Link to="/compte?mode=login" onClick={() => { setOpen(false); setAccountModalOpen(false); }} className="btn btn-ghost" style={{ width: '100%', textAlign: 'center', marginBottom: 10 }}>
-                      <span>J’ai déjà un compte</span>
-                    </Link>
-                    <Link to="/compte" onClick={() => { setOpen(false); setAccountModalOpen(false); }} className="btn btn-primary" style={{ width: '100%', textAlign: 'center' }}>
-                      <span>Créer mon compte</span>
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            )}
           </nav>
         </>,
         document.body
