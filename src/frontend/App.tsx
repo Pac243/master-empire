@@ -143,7 +143,7 @@ function Header() {
           <NavLink to="/" end className="nav-link">Accueil</NavLink>
           <NavLink to="/formations" className="nav-link">Formations</NavLink>
           <NavLink to="/services" className="nav-link">Services</NavLink>
-          <NavLink to="/inscription" className="nav-link nav-cta">S'inscrire</NavLink>
+          <NavLink to="/inscription" className="nav-link">S'inscrire</NavLink>
           <div ref={accountMenuRef} className={accountMenu ? 'account-menu open' : 'account-menu'}>
             <button type="button" className="account-menu-trigger" onClick={() => setAccountMenu(!accountMenu)} aria-expanded={accountMenu} aria-haspopup="menu">
               <span aria-hidden="true">👤</span>
@@ -189,7 +189,7 @@ function Header() {
                 <li><NavLink to="/" end onClick={() => setOpen(false)}><span>Accueil</span></NavLink></li>
                 <li><NavLink to="/formations" onClick={() => setOpen(false)}><span>Formations</span></NavLink></li>
                 <li><NavLink to="/services" onClick={() => setOpen(false)}><span>Services</span></NavLink></li>
-                <li><NavLink to="/inscription" onClick={() => setOpen(false)} className="drawer-cta-link"><span>S'inscrire</span></NavLink></li>
+                <li><NavLink to="/inscription" onClick={() => setOpen(false)}><span>S'inscrire</span></NavLink></li>
               </ul>
               <div className="drawer-section-label">Votre espace</div>
               <ul className="drawer-list">
