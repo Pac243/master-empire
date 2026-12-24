@@ -103,7 +103,8 @@ const userStatusSchema = z.object({
 });
 
 const messageSchema = z.object({
-  message: z.string().trim().min(1).max(2000)
+  message: z.string().trim().min(1).max(2000),
+  fileUrl: z.string().trim().url().optional().nullable()
 });
 
 const announcementSchema = z.object({
@@ -388,10 +389,20 @@ app.post('/api/account/messages', requireUser, async (req, res) => {
   const parsed = messageSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'Veuillez écrire un message.' });
   const result = await db.prepare(`
-    INSERT INTO messages (user_id, sender, message) VALUES (?, 'user', ?)
-  `).run(req.session.userId, parsed.data.message);
+    INSERT INTO messages (user_id, sender, message, file_url) VALUES (?, 'user', ?, ?)
+  `).run(req.session.userId, parsed.data.message, parsed.data.fileUrl ?? null);
   eventBus.emit('change', 'chat');
   res.status(201).json({ id: Number(result.lastInsertRowid) });
+});
+
+app.get('/api/account/unread-count', requireUser, async (req, res) => {
+  const [msgResult, annResult] = await Promise.all([
+    db.prepare(`SELECT COUNT(*) AS count FROM messages WHERE user_id = ? AND sender = 'admin'`).all(req.session.userId),
+    db.prepare(`SELECT COUNT(*) AS count FROM announcements a LEFT JOIN announcement_reads ar ON ar.announcement_id = a.id AND ar.user_id = ? WHERE ar.user_id IS NULL`).all(req.session.userId)
+  ]);
+  const msgCount = (msgResult as { count: number }[])[0].count;
+  const annCount = (annResult as { count: number }[])[0].count;
+  res.json({ messages: msgCount, announcements: annCount });
 });
 
 app.post('/api/admin/login', async (req, res) => {
@@ -581,7 +592,7 @@ app.post('/api/admin/groups/:id/messages', requireAdmin, async (req, res) => {
 
 app.get('/api/admin/chat/:userId', requireAdmin, async (req, res) => {
   const rows = await db.prepare(`
-    SELECT id, sender, message, created_at
+    SELECT id, sender, message, file_url, created_at
     FROM messages WHERE user_id = ? ORDER BY created_at ASC
   `).all(Number(req.params.userId));
   res.json(rows);
@@ -595,8 +606,8 @@ app.post('/api/admin/chat/:userId', requireAdmin, async (req, res) => {
     return res.status(404).json({ error: 'Utilisateur introuvable.' });
   }
   const result = await db.prepare(`
-    INSERT INTO messages (user_id, sender, message) VALUES (?, 'admin', ?)
-  `).run(userId, parsed.data.message);
+    INSERT INTO messages (user_id, sender, message, file_url) VALUES (?, 'admin', ?, ?)
+  `).run(userId, parsed.data.message, parsed.data.fileUrl ?? null);
   eventBus.emit('change', 'chat');
   res.status(201).json({ id: Number(result.lastInsertRowid) });
 });

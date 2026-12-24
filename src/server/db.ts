@@ -73,6 +73,11 @@ async function initializeSchema() {
   if (!userColumns.rows.some((column) => column.name === 'status')) {
     await execute("ALTER TABLE users ADD COLUMN status TEXT NOT NULL DEFAULT 'actif' CHECK (status IN ('actif', 'suspendu'))");
   }
+
+  const messageColumns = await execute('PRAGMA table_info(messages)');
+  if (!messageColumns.rows.some((column) => column.name === 'file_url')) {
+    await execute('ALTER TABLE messages ADD COLUMN file_url TEXT');
+  }
 }
 
 const seedItems = [

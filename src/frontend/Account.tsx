@@ -28,6 +28,7 @@ type ChatMessage = {
   id: number;
   sender: 'user' | 'admin';
   message: string;
+  file_url?: string;
   created_at: string;
 };
 
@@ -72,9 +73,11 @@ export function Account() {
   const [error, setError] = useState('');
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [chatDraft, setChatDraft] = useState('');
+  const [chatFileDraft, setChatFileDraft] = useState('');
   const [chatSending, setChatSending] = useState(false);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState({ messages: 0, announcements: 0 });
   const [groups, setGroups] = useState<CommunityGroup[]>([]);
   const [selectedGroup, setSelectedGroup] = useState<number | null>(null);
   const [groupMessages, setGroupMessages] = useState<GroupMessage[]>([]);
@@ -88,12 +91,14 @@ export function Account() {
       setUser(response.user);
       const history = await api<AccountRegistration[]>('/api/account/registrations');
       setRegistrations(history);
-      const [updates, communityGroups] = await Promise.all([
+      const [updates, communityGroups, unread] = await Promise.all([
         api<Announcement[]>('/api/account/announcements'),
-        api<CommunityGroup[]>('/api/account/groups')
+        api<CommunityGroup[]>('/api/account/groups'),
+        api<{ messages: number; announcements: number }>('/api/account/unread-count')
       ]);
       setAnnouncements(updates);
       setGroups(communityGroups);
+      setUnreadCount(unread);
     } catch {
       setUser(null);
     } finally {
@@ -146,6 +151,9 @@ export function Account() {
     const loadMessages = () => {
       api<ChatMessage[]>('/api/account/messages')
         .then((messages) => { if (active) setChatMessages(messages); })
+        .catch(() => undefined);
+      api<{ messages: number; announcements: number }>('/api/account/unread-count')
+        .then((count) => { if (active) setUnreadCount(count); })
         .catch(() => undefined);
     };
     loadMessages();
@@ -239,14 +247,15 @@ export function Account() {
 
   async function sendChatMessage(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!chatDraft.trim()) return;
+    if (!chatDraft.trim() && !chatFileDraft.trim()) return;
     setChatSending(true);
     try {
       await api('/api/account/messages', {
         method: 'POST',
-        body: JSON.stringify({ message: chatDraft.trim() })
+        body: JSON.stringify({ message: chatDraft.trim(), fileUrl: chatFileDraft.trim() || undefined })
       });
       setChatDraft('');
+      setChatFileDraft('');
       const messages = await api<ChatMessage[]>('/api/account/messages');
       setChatMessages(messages);
     } catch (caught) {
@@ -276,7 +285,6 @@ export function Account() {
   if (loading) return <section className="account-page"><div className="account-loading">Chargement…</div></section>;
 
   if (user) {
-    const unreadCount = announcements.filter((item) => item.is_read === 0).length;
     return (
       <section className="account-page">
         <div className="container account-dashboard">
@@ -290,21 +298,38 @@ export function Account() {
               <div ref={notificationRef} className="notification-bell-wrap">
                 <button type="button" className="notification-bell" onClick={() => setNotificationsOpen(!notificationsOpen)} aria-label="Voir les notifications" aria-expanded={notificationsOpen}>
                   <span aria-hidden="true">🔔</span>
-                  {unreadCount > 0 && <b>{unreadCount}</b>}
+                  {unreadCount.messages + unreadCount.announcements > 0 && <b>{unreadCount.messages + unreadCount.announcements}</b>}
                 </button>
                 {notificationsOpen && (
-                  <div className="notification-panel">
-                    <div><span>Notifications</span><h2>Nouveautés & annonces</h2></div>
-                    {announcements.length === 0 ? (
-                      <p className="notification-empty">Aucune annonce pour le moment.</p>
-                    ) : announcements.map((announcement) => (
-                      <article key={announcement.id} className={announcement.is_read === 0 ? 'unread' : ''}>
-                        <div><span className={`announcement-kind ${announcement.kind}`}>{announcement.kind}</span><small>{new Date(announcement.created_at).toLocaleString('fr-FR')}</small></div>
-                        <h3>{announcement.title}</h3>
-                        <p>{announcement.message}</p>
-                        {announcement.is_read === 0 && <button type="button" onClick={() => markAnnouncementRead(announcement.id)}>Marquer comme lu</button>}
-                      </article>
-                    ))}
+                  <div className="notification-panel notification-styled">
+                    <div className="notification-header"><span>Notifications</span><h2>Nouveautés & messages</h2></div>
+                    <div className="notification-tabs">
+                      <button type="button" className="tab active">Messages ({unreadCount.messages})</button>
+                      <button type="button" className="tab">Annonces ({unreadCount.announcements})</button>
+                    </div>
+                    <div className="notification-messages">
+                      {chatMessages.length === 0 ? (
+                        <p className="notification-empty">Aucun message pour le moment.</p>
+                      ) : chatMessages.map((message) => (
+                        <article key={message.id} className={`notification-item ${message.sender === 'admin' ? 'unread' : 'read'}`}>
+                          <div><span>{message.sender === 'admin' ? 'Master Empire' : 'Vous'}</span><small>{new Date(message.created_at).toLocaleString('fr-FR')}</small></div>
+                          <p>{message.message}</p>
+                          {message.file_url && <a className="chat-file-link" href={message.file_url} target="_blank" rel="noreferrer">📎 Fichier joint</a>}
+                        </article>
+                      ))}
+                    </div>
+                    <div className="notification-announcements">
+                      {announcements.length === 0 ? (
+                        <p className="notification-empty">Aucune annonce pour le moment.</p>
+                      ) : announcements.map((announcement) => (
+                        <article key={announcement.id} className={`notification-item ${announcement.is_read === 0 ? 'unread' : 'read'}`}>
+                          <div><span className={`announcement-kind ${announcement.kind}`}>{announcement.kind}</span><small>{new Date(announcement.created_at).toLocaleString('fr-FR')}</small></div>
+                          <h3>{announcement.title}</h3>
+                          <p>{announcement.message}</p>
+                          {announcement.is_read === 0 && <button type="button" onClick={() => markAnnouncementRead(announcement.id)}>Marquer comme lu</button>}
+                        </article>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
@@ -431,12 +456,14 @@ export function Account() {
                       <article key={message.id} className={`chat-message ${message.sender}`}>
                         <span>{message.sender === 'admin' ? 'Master Empire' : 'Vous'}</span>
                         <p>{message.message}</p>
+                        {message.file_url && <a className="chat-file-link" href={message.file_url} target="_blank" rel="noreferrer">📎 Voir le fichier joint</a>}
                         <small>{new Date(message.created_at).toLocaleString('fr-FR')}</small>
                       </article>
                     ))}
                   </div>
                   <form className="account-chat-form" onSubmit={sendChatMessage}>
                     <input value={chatDraft} onChange={(event) => setChatDraft(event.target.value)} maxLength={2000} placeholder="Écrivez votre message…" required />
+                    <input value={chatFileDraft} onChange={(event) => setChatFileDraft(event.target.value)} maxLength={500} placeholder="Lien vers un fichier (optionnel)" />
                     <button className="btn btn-primary" disabled={chatSending}>{chatSending ? 'Envoi…' : 'Envoyer'}</button>
                   </form>
                 </>

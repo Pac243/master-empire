@@ -51,6 +51,7 @@ CREATE TABLE IF NOT EXISTS messages (
   user_id INTEGER NOT NULL,
   sender TEXT NOT NULL CHECK (sender IN ('user', 'admin')),
   message TEXT NOT NULL,
+  file_url TEXT,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );

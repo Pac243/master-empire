@@ -16,6 +16,7 @@ type ChatMessage = {
   id: number;
   sender: 'user' | 'admin';
   message: string;
+  file_url?: string;
   created_at: string;
 };
 type Announcement = {
@@ -71,6 +72,7 @@ export function Admin() {
   const [selectedChatUser, setSelectedChatUser] = useState<number | ''>('');
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [chatDraft, setChatDraft] = useState('');
+  const [chatFileDraft, setChatFileDraft] = useState('');
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [announcementDraft, setAnnouncementDraft] = useState({ title: '', message: '', kind: 'nouvelle' as Announcement['kind'] });
   const [groups, setGroups] = useState<CommunityGroup[]>([]);
@@ -232,13 +234,14 @@ export function Admin() {
 
   async function sendChatMessage(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!selectedChatUser || !chatDraft.trim()) return;
+    if (!selectedChatUser || (!chatDraft.trim() && !chatFileDraft.trim())) return;
     try {
       await api(`/api/admin/chat/${selectedChatUser}`, {
         method: 'POST',
-        body: JSON.stringify({ message: chatDraft.trim() })
+        body: JSON.stringify({ message: chatDraft.trim(), fileUrl: chatFileDraft.trim() || undefined })
       });
       setChatDraft('');
+      setChatFileDraft('');
       await loadChatMessages(selectedChatUser);
       await loadChatUsers();
     } catch (caught) {
@@ -466,12 +469,14 @@ export function Admin() {
                     <article key={message.id} className={`chat-message ${message.sender}`}>
                       <span>{message.sender === 'admin' ? 'Vous' : 'Utilisateur'}</span>
                       <p>{message.message}</p>
+                      {message.file_url && <a className="chat-file-link" href={message.file_url} target="_blank" rel="noreferrer">📎 Voir le fichier joint</a>}
                       <small>{new Date(message.created_at).toLocaleString('fr-FR')}</small>
                     </article>
                   ))}
                 </div>
                 <form className="admin-chat-form" onSubmit={sendChatMessage}>
                   <input value={chatDraft} onChange={(e) => setChatDraft(e.target.value)} maxLength={2000} placeholder="Répondez à l’utilisateur…" required />
+                  <input value={chatFileDraft} onChange={(e) => setChatFileDraft(e.target.value)} maxLength={500} placeholder="Lien vers une affiche ou un fichier (optionnel)" />
                   <button className="btn btn-primary">Envoyer</button>
                 </form>
               </div>
