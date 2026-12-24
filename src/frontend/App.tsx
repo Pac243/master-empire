@@ -751,8 +751,11 @@ function RegistrationPage() {
             <div className="success">
               <div className="success-icon">✓</div><h2>Inscription enregistrée !</h2>
               <p>Merci {result?.fullName}. Votre demande pour <strong>{result?.itemTitle}</strong> a bien été reçue.</p>
-              <a className="btn btn-whatsapp" href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`} target="_blank" rel="noreferrer">Envoyer le récapitulatif sur WhatsApp</a>
-              <button className="btn btn-ghost dark" type="button" onClick={() => setStatus('idle')}>Faire une nouvelle inscription</button>
+              <a className="btn btn-whatsapp" href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`} target="_blank" rel="noreferrer">Confirmez-nous sur WhatsApp</a>
+              <div className="form-row" style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: 10 }}>
+                <button className="btn btn-ghost dark" type="button" onClick={() => setStatus('idle')}>Faire une nouvelle inscription</button>
+                <Link className="btn btn-ghost dark" to="/">Retour à l'accueil</Link>
+              </div>
             </div>
           ) : (
             <form onSubmit={submit}>
