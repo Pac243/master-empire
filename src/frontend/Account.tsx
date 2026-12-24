@@ -301,34 +301,46 @@ export function Account() {
                   {unreadCount.messages + unreadCount.announcements > 0 && <b>{unreadCount.messages + unreadCount.announcements}</b>}
                 </button>
                 {notificationsOpen && (
-                  <div className="notification-panel notification-styled">
-                    <div className="notification-header"><span>Notifications</span><h2>Nouveautés & messages</h2></div>
-                    <div className="notification-tabs">
-                      <button type="button" className="tab active">Messages ({unreadCount.messages})</button>
-                      <button type="button" className="tab">Annonces ({unreadCount.announcements})</button>
-                    </div>
-                    <div className="notification-messages">
-                      {chatMessages.length === 0 ? (
-                        <p className="notification-empty">Aucun message pour le moment.</p>
-                      ) : chatMessages.map((message) => (
-                        <article key={message.id} className={`notification-item ${message.sender === 'admin' ? 'unread' : 'read'}`}>
-                          <div><span>{message.sender === 'admin' ? 'Master Empire' : 'Vous'}</span><small>{new Date(message.created_at).toLocaleString('fr-FR')}</small></div>
-                          <p>{message.message}</p>
-                          {message.file_url && <a className="chat-file-link" href={message.file_url} target="_blank" rel="noreferrer">📎 Fichier joint</a>}
-                        </article>
-                      ))}
-                    </div>
-                    <div className="notification-announcements">
-                      {announcements.length === 0 ? (
-                        <p className="notification-empty">Aucune annonce pour le moment.</p>
-                      ) : announcements.map((announcement) => (
-                        <article key={announcement.id} className={`notification-item ${announcement.is_read === 0 ? 'unread' : 'read'}`}>
-                          <div><span className={`announcement-kind ${announcement.kind}`}>{announcement.kind}</span><small>{new Date(announcement.created_at).toLocaleString('fr-FR')}</small></div>
-                          <h3>{announcement.title}</h3>
-                          <p>{announcement.message}</p>
-                          {announcement.is_read === 0 && <button type="button" onClick={() => markAnnouncementRead(announcement.id)}>Marquer comme lu</button>}
-                        </article>
-                      ))}
+                  <div className="notification-backdrop" onClick={() => setNotificationsOpen(false)}>
+                    <div className="notification-modal" onClick={(event) => event.stopPropagation()}>
+                      <button type="button" className="notification-close" onClick={() => setNotificationsOpen(false)} aria-label="Fermer">×</button>
+                      <div className="notification-header">
+                        <span>Notifications</span>
+                        <h2>Nouveautés & messages</h2>
+                      </div>
+                      <div className="notification-tabs">
+                        <button type="button" className="tab active">Messages ({unreadCount.messages})</button>
+                        <button type="button" className="tab">Annonces ({unreadCount.announcements})</button>
+                      </div>
+                      <div className="notification-messages">
+                        {chatMessages.length === 0 ? (
+                          <p className="notification-empty">Aucun message pour le moment.</p>
+                        ) : chatMessages.map((message) => (
+                          <article key={message.id} className={`notification-item ${message.sender === 'admin' ? 'unread' : 'read'}`}>
+                            <div className="notification-item-meta">
+                              <span>{message.sender === 'admin' ? 'Master Empire' : 'Vous'}</span>
+                              <small>{new Date(message.created_at).toLocaleString('fr-FR')}</small>
+                            </div>
+                            <p>{message.message}</p>
+                            {message.file_url && <a className="chat-file-link" href={message.file_url} target="_blank" rel="noreferrer">📎 Fichier joint</a>}
+                          </article>
+                        ))}
+                      </div>
+                      <div className="notification-announcements" style={{ display: 'none' }}>
+                        {announcements.length === 0 ? (
+                          <p className="notification-empty">Aucune annonce pour le moment.</p>
+                        ) : announcements.map((announcement) => (
+                          <article key={announcement.id} className={`notification-item ${announcement.is_read === 0 ? 'unread' : 'read'}`}>
+                            <div className="notification-item-meta">
+                              <span className={`announcement-kind ${announcement.kind}`}>{announcement.kind}</span>
+                              <small>{new Date(announcement.created_at).toLocaleString('fr-FR')}</small>
+                            </div>
+                            <h3>{announcement.title}</h3>
+                            <p>{announcement.message}</p>
+                            {announcement.is_read === 0 && <button type="button" onClick={() => markAnnouncementRead(announcement.id)}>Marquer comme lu</button>}
+                          </article>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 )}

@@ -5143,68 +5143,57 @@ footer .container {
   }
 }
 
-/* Notification window (cloche) stylée */
-.notification-bell-wrap {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-}
-
-.notification-bell {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  background: transparent;
-  color: var(--navy);
-  font-size: 20px;
-  border-radius: 12px;
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-.notification-bell:hover {
-  background: var(--cream);
-}
-
-.notification-bell b {
-  position: absolute;
-  top: 6px;
-  right: 4px;
-  min-width: 18px;
-  height: 18px;
+/* Notification backdrop & modal (cloche) — centré et élégant */
+.notification-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  background: var(--danger);
-  color: var(--white);
-  font-size: 11px;
-  font-weight: 800;
-  line-height: 1;
-}
-
-.notification-styled {
-  position: absolute;
-  top: calc(100% + 10px);
-  right: 0;
-  width: min(380px, calc(100vw - 32px));
-  max-height: 520px;
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  background: var(--white);
-  box-shadow: var(--shadow-lg);
-  z-index: 100;
-  overflow: hidden;
+  background: rgba(3, 16, 38, 0.55);
+  backdrop-filter: blur(6px);
   animation: modal-fade 0.2s ease-out;
 }
 
+.notification-modal {
+  position: relative;
+  width: min(420px, calc(100vw - 32px));
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 24px;
+  background: var(--white);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  animation: modal-rise 0.26s cubic-bezier(0.22, 0.8, 0.32, 1);
+}
+
+.notification-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--navy);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 10;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.notification-close:hover {
+  transform: rotate(90deg);
+  background: var(--cream);
+}
+
 .notification-header {
-  padding: 18px 20px 12px;
+  padding: 22px 24px 14px;
   border-bottom: 1px solid var(--border);
   display: flex;
   justify-content: space-between;
@@ -5221,7 +5210,7 @@ footer .container {
 
 .notification-header h2 {
   margin: 4px 0 0;
-  font-size: 17px;
+  font-size: 18px;
   color: var(--navy);
 }
 
@@ -5232,7 +5221,7 @@ footer .container {
 
 .notification-tabs .tab {
   flex: 1;
-  padding: 12px;
+  padding: 14px;
   border: 0;
   background: transparent;
   color: var(--muted);
@@ -5240,6 +5229,7 @@ footer .container {
   font-size: 13px;
   cursor: pointer;
   border-bottom: 2px solid transparent;
+  transition: color 0.2s ease;
 }
 
 .notification-tabs .tab.active {
@@ -5249,7 +5239,7 @@ footer .container {
 
 .notification-messages,
 .notification-announcements {
-  padding: 14px;
+  padding: 16px;
   overflow-y: auto;
   display: none;
 }
@@ -5259,11 +5249,11 @@ footer .container {
 }
 
 .notification-item {
-  padding: 12px;
+  padding: 14px;
   border-bottom: 1px solid rgba(7, 28, 61, 0.06);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .notification-item:last-child {
@@ -5275,21 +5265,20 @@ footer .container {
   border-left: 3px solid var(--blue);
 }
 
-.notification-item .unread,
-.notification-item .read {
+.notification-item-meta {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: baseline;
   gap: 10px;
 }
 
-.notification-item span {
+.notification-item-meta span {
   font-weight: 750;
   font-size: 14px;
   color: var(--text);
 }
 
-.notification-item small {
+.notification-item-meta small {
   color: var(--muted);
   font-size: 12px;
 }
@@ -5297,7 +5286,7 @@ footer .container {
 .notification-item p {
   margin: 0;
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.55;
   color: var(--text);
 }
 
@@ -5315,7 +5304,7 @@ footer .container {
 .notification-empty {
   text-align: center;
   color: var(--muted);
-  padding: 30px 20px;
+  padding: 40px 20px;
   font-size: 14px;
 }
 
