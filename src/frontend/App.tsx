@@ -543,7 +543,6 @@ function DetailModal({ item, onClose }: { item: CatalogItem; onClose: () => void
       <section className="formation-modal" role="dialog" aria-modal="true" aria-labelledby="formation-modal-title" onMouseDown={(event) => event.stopPropagation()}>
         <button className="modal-close" type="button" onClick={onClose} aria-label="Fermer la fenêtre" autoFocus>×</button>
         <div className="modal-accent" />
-        <span className="modal-category">{item.category}</span>
         <h2 id="formation-modal-title">{item.title}</h2>
         <p className="modal-description">{item.short_description}</p>
         <div className="modal-full-description"><h3>Description complète</h3><p>{item.details}</p></div>
