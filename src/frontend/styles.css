@@ -425,6 +425,7 @@ input, select, textarea {
   top: calc(100% + 12px);
   right: 0;
   width: 268px;
+  max-width: calc(100vw - 24px);
   padding: 10px;
   visibility: hidden;
   opacity: 0;
