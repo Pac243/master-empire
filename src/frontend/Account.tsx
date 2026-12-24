@@ -308,38 +308,33 @@ export function Account() {
                         <span>Notifications</span>
                         <h2>Nouveautés & messages</h2>
                       </div>
-                      <div className="notification-tabs">
-                        <button type="button" className="tab active">Messages ({unreadCount.messages})</button>
-                        <button type="button" className="tab">Annonces ({unreadCount.announcements})</button>
-                      </div>
-                      <div className="notification-messages">
-                        {chatMessages.length === 0 ? (
-                          <p className="notification-empty">Aucun message pour le moment.</p>
-                        ) : chatMessages.map((message) => (
-                          <article key={message.id} className={`notification-item ${message.sender === 'admin' ? 'unread' : 'read'}`}>
-                            <div className="notification-item-meta">
-                              <span>{message.sender === 'admin' ? 'Master Empire' : 'Vous'}</span>
-                              <small>{new Date(message.created_at).toLocaleString('fr-FR')}</small>
-                            </div>
-                            <p>{message.message}</p>
-                            {message.file_url && <a className="chat-file-link" href={message.file_url} target="_blank" rel="noreferrer">📎 Fichier joint</a>}
-                          </article>
-                        ))}
-                      </div>
-                      <div className="notification-announcements" style={{ display: 'none' }}>
-                        {announcements.length === 0 ? (
-                          <p className="notification-empty">Aucune annonce pour le moment.</p>
-                        ) : announcements.map((announcement) => (
-                          <article key={announcement.id} className={`notification-item ${announcement.is_read === 0 ? 'unread' : 'read'}`}>
-                            <div className="notification-item-meta">
-                              <span className={`announcement-kind ${announcement.kind}`}>{announcement.kind}</span>
-                              <small>{new Date(announcement.created_at).toLocaleString('fr-FR')}</small>
-                            </div>
-                            <h3>{announcement.title}</h3>
-                            <p>{announcement.message}</p>
-                            {announcement.is_read === 0 && <button type="button" onClick={() => markAnnouncementRead(announcement.id)}>Marquer comme lu</button>}
-                          </article>
-                        ))}
+                      <div className="notification-list">
+                        {chatMessages.length === 0 && announcements.length === 0 ? (
+                          <p className="notification-empty">Aucune notification pour le moment.</p>
+                        ) : (
+                          <>
+                            {chatMessages.map((message) => (
+                              <article key={message.id} className={`notification-item ${message.sender === 'admin' ? 'unread' : 'read'}`}>
+                                <div className="notification-item-meta">
+                                  <span>{message.sender === 'admin' ? 'Master Empire' : 'Vous'}</span>
+                                  <small>{new Date(message.created_at).toLocaleString('fr-FR')}</small>
+                                </div>
+                                <p>{message.message}</p>
+                                {message.file_url && <a className="chat-file-link" href={message.file_url} target="_blank" rel="noreferrer">📎 Fichier joint</a>}
+                              </article>
+                            ))}
+                            {announcements.map((announcement) => (
+                              <article key={announcement.id} className="notification-item read">
+                                <div className="notification-item-meta">
+                                  <span className={`announcement-kind ${announcement.kind}`}>{announcement.kind}</span>
+                                  <small>{new Date(announcement.created_at).toLocaleString('fr-FR')}</small>
+                                </div>
+                                <h3>{announcement.title}</h3>
+                                <p>{announcement.message}</p>
+                              </article>
+                            ))}
+                          </>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -460,24 +455,25 @@ export function Account() {
 
               {activePanel === 'chat' && (
                 <>
-                  <p className="modal-description">Envoyez votre question. L’administrateur répond directement dans cette discussion.</p>
-                  <div className="account-chat-messages account-modal-chat-messages">
-                    {chatMessages.length === 0 ? (
-                      <div className="chat-empty"><b>Bonjour !</b><p>Vous pouvez poser votre question sur une formation, un service ou votre inscription.</p></div>
-                    ) : chatMessages.map((message) => (
-                      <article key={message.id} className={`chat-message ${message.sender}`}>
-                        <span>{message.sender === 'admin' ? 'Master Empire' : 'Vous'}</span>
-                        <p>{message.message}</p>
-                        {message.file_url && <a className="chat-file-link" href={message.file_url} target="_blank" rel="noreferrer">📎 Voir le fichier joint</a>}
-                        <small>{new Date(message.created_at).toLocaleString('fr-FR')}</small>
-                      </article>
-                    ))}
+                  <div className="account-chat-wrap">
+                    <div className="account-chat-messages account-modal-chat-messages">
+                      {chatMessages.length === 0 ? (
+                        <div className="chat-empty"><b>Bonjour !</b><p>Vous pouvez poser votre question sur une formation, un service ou votre inscription.</p></div>
+                      ) : chatMessages.map((message) => (
+                        <article key={message.id} className={`chat-message ${message.sender}`}>
+                          <span>{message.sender === 'admin' ? 'Master Empire' : 'Vous'}</span>
+                          <p>{message.message}</p>
+                          {message.file_url && <a className="chat-file-link" href={message.file_url} target="_blank" rel="noreferrer">📎 Fichier joint</a>}
+                          <small>{new Date(message.created_at).toLocaleString('fr-FR')}</small>
+                        </article>
+                      ))}
+                    </div>
+                    <form className="account-chat-form" onSubmit={sendChatMessage}>
+                      <input value={chatDraft} onChange={(event) => setChatDraft(event.target.value)} maxLength={2000} placeholder="Écrivez votre message…" required />
+                      <input value={chatFileDraft} onChange={(event) => setChatFileDraft(event.target.value)} maxLength={500} placeholder="Lien vers un fichier (optionnel)" />
+                      <button className="btn btn-primary" disabled={chatSending}>{chatSending ? 'Envoi…' : 'Envoyer'}</button>
+                    </form>
                   </div>
-                  <form className="account-chat-form" onSubmit={sendChatMessage}>
-                    <input value={chatDraft} onChange={(event) => setChatDraft(event.target.value)} maxLength={2000} placeholder="Écrivez votre message…" required />
-                    <input value={chatFileDraft} onChange={(event) => setChatFileDraft(event.target.value)} maxLength={500} placeholder="Lien vers un fichier (optionnel)" />
-                    <button className="btn btn-primary" disabled={chatSending}>{chatSending ? 'Envoi…' : 'Envoyer'}</button>
-                  </form>
                 </>
               )}
             </section>
