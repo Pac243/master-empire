@@ -4986,22 +4986,25 @@ footer .container {
   .gmail-float {
     right: max(12px, env(safe-area-inset-right, 0px));
     min-height: 48px;
-    padding: 5px;
-    gap: 0;
+    padding: 6px 12px;
+    gap: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .whatsapp-float {
-    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   }
 
   .gmail-float {
-    bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
   }
 
   .whatsapp-float img,
   .gmail-float img {
-    width: 36px;
-    height: 36px;
+    width: 38px;
+    height: 38px;
   }
 
   .whatsapp-float span,
@@ -5363,7 +5366,8 @@ section {
   .admin-chat-conversation { height: 240px; }
   .user-detail-modal { width: calc(100% - 20px) !important; padding: 18px !important; max-height: 90vh; }
   .notification-styled { width: calc(100vw - 16px) !important; left: 8px !important; right: 8px !important; max-height: 60vh; }
-  .whatsapp-float, .gmail-float { bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important; right: 12px !important; }
+  .whatsapp-float { bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important; right: 12px !important; display: inline-flex !important; z-index: 50 !important; }
+  .gmail-float { bottom: calc(72px + env(safe-area-inset-bottom, 0px)) !important; right: 12px !important; display: inline-flex !important; z-index: 50 !important; }
   .live-clock-content { grid-template-columns: 1fr; gap: 6px; text-align: center; }
   .live-clock-day { justify-self: center; text-align: center; }
   input, select, textarea { max-width: 100% !important; }
