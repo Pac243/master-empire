@@ -56,19 +56,19 @@ const poleDetails: Record<PoleKey, {
   details: string;
 }> = {
   Langues: {
-    title: 'Langues',
+    title: 'LANGUES',
     icon: 'LG',
     description: 'Développez votre maîtrise des langues pour étudier, travailler et communiquer avec aisance.',
     details: 'Découvrez toutes nos formations en langues et choisissez le programme adapté à votre niveau et à vos objectifs.'
   },
   Informatique: {
-    title: 'Informatique',
+    title: 'INFORMATIQUE',
     icon: 'DEV',
     description: 'Bureautique, développement web, réseaux, analyse de données et plus encore.',
     details: 'Découvrez les formations numériques adaptées à votre niveau, avec des démonstrations, des exercices guidés et des projets concrets.'
   },
   Services: {
-    title: 'Services professionnels',
+    title: 'SERVICES',
     icon: '✓',
     description: 'Conseil, développement, traduction et accompagnement sur mesure.',
     details: 'Choisissez un service et consultez ses informations détaillées avant de demander un accompagnement personnalisé.'
