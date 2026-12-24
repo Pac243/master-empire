@@ -8,9 +8,7 @@
     }
   },
   "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": "/api/index"
-    }
+    { "source": "/api/(.*)", "destination": "/api/index" },
+    { "source": "((?!_next|.*\\..*).*)", "destination": "/index.html" }
   ]
 }
