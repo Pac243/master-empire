@@ -621,6 +621,13 @@ app.patch('/api/admin/registrations/:id/status', requireAdmin, async (req, res) 
   res.json({ updated: true });
 });
 
+app.delete('/api/admin/registrations/:id', requireAdmin, async (req, res) => {
+  const result = await db.prepare('DELETE FROM registrations WHERE id = ?').run(Number(req.params.id));
+  if (result.changes === 0) return res.status(404).json({ error: 'Inscription introuvable.' });
+  eventBus.emit('change', 'registration');
+  res.json({ deleted: true });
+});
+
 app.get('/api/admin/export.csv', requireAdmin, async (_req, res) => {
   const rows = await db.prepare('SELECT * FROM registrations ORDER BY created_at DESC').all() as Record<string, unknown>[];
   const columns = ['id', 'full_name', 'phone', 'email', 'item_type', 'item_title', 'current_level', 'preferred_schedule', 'status', 'created_at'];

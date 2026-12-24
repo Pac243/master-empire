@@ -5416,3 +5416,255 @@ section {
   display: flex;
   flex-direction: column;
 }
+
+/* ============================================================
+   RESPONSIVE MOBILE FINAL — toutes les fenêtres adaptables
+   ============================================================ */
+* {
+  max-width: 100%;
+}
+
+body {
+  overflow-x: hidden !important;
+}
+
+html {
+  overflow-x: clip !important;
+}
+
+section {
+  overflow-x: hidden !important;
+}
+
+.container {
+  max-width: 100% !important;
+  width: min(100%, 1180px) !important;
+  margin-inline: auto !important;
+}
+
+@media (max-width: 767px) {
+  .hero {
+    padding: 20px 0 40px !important;
+  }
+
+  .hero-grid {
+    grid-template-columns: 1fr !important;
+    gap: 20px !important;
+    align-items: start;
+  }
+
+  .hero-grid > div:first-child {
+    margin-top: 0 !important;
+  }
+
+  .modern-showcase {
+    margin-top: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  .hero-photo {
+    aspect-ratio: 1 / 1;
+    width: 100%;
+  }
+
+  .hero h1 {
+    font-size: clamp(20px, 10vw, 32px) !important;
+    line-height: 1.2;
+    margin: 8px 0 12px;
+  }
+
+  .eyebrow {
+    font-size: 14px !important;
+    letter-spacing: 1.5px !important;
+    margin-bottom: 8px !important;
+  }
+
+  .hero p {
+    font-size: 15px !important;
+    line-height: 1.6;
+    margin: 0 0 18px;
+  }
+
+  .hero-actions {
+    margin-top: 8px !important;
+    gap: 8px;
+    flex-direction: column;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+  }
+
+  .registration-grid {
+    grid-template-columns: 1fr !important;
+    gap: 20px;
+  }
+
+  .registration-grid aside {
+    position: static !important;
+  }
+
+  .admin-shell {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+  }
+
+  .admin-main {
+    padding: 10px !important;
+  }
+
+  .responsive-table {
+    font-size: 12px;
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .responsive-table th,
+  .responsive-table td {
+    padding: 8px 6px;
+    white-space: nowrap;
+  }
+
+  .admin-panel {
+    padding: 10px !important;
+  }
+
+  .panel-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .admin-chat-layout {
+    flex-direction: column;
+  }
+
+  .admin-chat-conversation {
+    height: 240px;
+  }
+
+  .user-detail-modal {
+    width: calc(100% - 20px) !important;
+    padding: 18px !important;
+    max-height: 90vh;
+  }
+
+  .notification-styled,
+  .notification-modal {
+    width: calc(100vw - 16px) !important;
+    left: 8px !important;
+    right: 8px !important;
+    max-height: 60vh;
+  }
+
+  .whatsapp-float,
+  .gmail-float {
+    display: inline-flex !important;
+    z-index: 50 !important;
+  }
+
+  .whatsapp-float {
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+    right: 12px !important;
+  }
+
+  .gmail-float {
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px)) !important;
+    right: 12px !important;
+  }
+
+  .live-clock-content {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    text-align: center;
+  }
+
+  .live-clock-day {
+    justify-self: center;
+    text-align: center;
+  }
+
+  input,
+  select,
+  textarea {
+    max-width: 100% !important;
+    font-size: 16px !important;
+  }
+
+  .btn {
+    min-height: 44px !important;
+    font-size: 14px !important;
+    padding: 10px 16px !important;
+  }
+
+  .drawer-close {
+    display: none !important;
+  }
+
+  .admin-panel-modal-chat .formation-modal {
+    height: 90vh !important;
+    max-height: none !important;
+  }
+
+  .account-chat-wrap {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .account-modal-chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .account-chat-form {
+    display: flex;
+    gap: 8px;
+    padding: 14px 20px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--white);
+  }
+
+  .account-chat-form input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .account-chat-form button {
+    flex-shrink: 0;
+  }
+
+  .notification-item {
+    padding: 12px;
+    border-bottom: 1px solid rgba(7, 28, 61, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .notification-item:last-child {
+    border-bottom: 0;
+  }
+}
+
+@media (max-width: 380px) {
+  .container {
+    width: calc(100% - 14px) !important;
+  }
+
+  .hero h1 {
+    font-size: 20px !important;
+  }
+
+  .admin-main {
+    padding: 8px !important;
+  }
+}

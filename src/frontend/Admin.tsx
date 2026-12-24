@@ -195,6 +195,12 @@ export function Admin() {
     load();
   }
 
+  async function deleteRegistration(id: number) {
+    if (!confirm('Supprimer définitivement cette inscription ?')) return;
+    await api(`/api/admin/registrations/${id}`, { method: 'DELETE' });
+    load();
+  }
+
   function edit(item: CatalogItem) {
     setEditingId(item.id);
     setDraft({
@@ -438,7 +444,7 @@ export function Admin() {
         )}
         <section className="admin-panel">
           <div className="panel-heading"><h2>Inscriptions en temps réel</h2><div><select value={filter} onChange={(e) => setFilter(e.target.value)}><option value="">Toutes formations</option>{itemNames.map((name) => <option key={name}>{name}</option>)}</select><select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}><option value="">Tous statuts</option><option>nouveau</option><option>contacté</option><option>confirmé</option><option>annulé</option></select></div></div>
-          <div className="table-wrap"><table className="responsive-table"><thead><tr><th>Nom</th><th>Contact</th><th>Choix</th><th>Niveau / Créneau</th><th>Statut</th><th>Date</th><th>WhatsApp</th></tr></thead><tbody>{filtered.map((r) => {
+          <div className="table-wrap"><table className="responsive-table"><thead><tr><th>Nom</th><th>Contact</th><th>Choix</th><th>Niveau / Créneau</th><th>Statut</th><th>Date</th><th>WhatsApp</th><th>Action</th></tr></thead><tbody>{filtered.map((r) => {
             const message = `Nouvelle inscription\nNom : ${r.full_name}\nChoix : ${r.item_title}\nTéléphone : ${r.phone}\nE-mail : ${r.email}\nNiveau : ${r.current_level}\nCréneau : ${r.preferred_schedule}`;
             return <tr key={r.id}>
               <td data-label="Nom" className="cell-primary"><b>{r.full_name}</b></td>
@@ -448,6 +454,7 @@ export function Admin() {
               <td data-label="Statut"><select aria-label={`Statut de ${r.full_name}`} value={r.status} onChange={(e) => setRegistrationStatus(r.id, e.target.value as Registration['status'])}><option>nouveau</option><option>contacté</option><option>confirmé</option><option>annulé</option></select></td>
               <td data-label="Date">{new Date(r.created_at).toLocaleString('fr-FR')}</td>
               <td data-label="WhatsApp" className="cell-actions"><a className="whatsapp-admin-link" href={`https://wa.me/${adminWhatsAppNumber}?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer">Ouvrir WhatsApp</a></td>
+              <td data-label="Action" className="cell-actions"><button type="button" className="danger" onClick={() => deleteRegistration(r.id)}>Supprimer</button></td>
             </tr>;
           })}</tbody></table></div>
         </section>
