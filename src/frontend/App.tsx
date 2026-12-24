@@ -434,7 +434,7 @@ function Home() {
             <h2>Prêt à passer au niveau supérieur ?</h2>
             <p>Inscrivez-vous en quelques instants et démarrez votre parcours avec Master Empire.</p>
           </div>
-          <Link className="btn btn-primary cta-band-btn" to="/inscription">Commencer mon inscription</Link>
+            <Link className="btn btn-primary cta-band-btn" to="/compte">Créer un compte</Link>
         </div>
       </section>
     </>

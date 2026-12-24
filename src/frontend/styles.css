@@ -627,6 +627,7 @@ body.drawer-locked {
   font-weight: 800;
   font-size: 13px;
   line-height: 1.35;
+  margin-top: 12px;
 }
 
 .hero h1 {
