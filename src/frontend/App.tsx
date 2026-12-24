@@ -194,7 +194,6 @@ function Header() {
               <ul className="drawer-list">
                 <li><Link to="/compte" onClick={() => setOpen(false)}><span>Créer un compte</span></Link></li>
                 <li><Link to="/compte?mode=login" onClick={() => setOpen(false)}><span>J’ai déjà un compte</span></Link></li>
-                <li><Link to="/admin" onClick={() => setOpen(false)} className="drawer-admin-link"><img className="admin-avatar" src="/mr-pac.jpg" alt="" /><span>Mr PAC</span><b className="drawer-badge">Admin</b></Link></li>
               </ul>
             </div>
             <div className="drawer-footer">
