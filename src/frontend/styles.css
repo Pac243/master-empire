@@ -5937,6 +5937,281 @@ textarea {
 }
 
 /* ============================================================
+   CHAT DIRECTE — fenêtre bien formatée pour mobile
+   ============================================================ */
+.account-chat-window {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: 82vh;
+  overflow: hidden;
+}
+
+.account-chat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--white);
+  flex-shrink: 0;
+}
+
+.account-chat-header-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.account-chat-header-info span {
+  display: block;
+  color: var(--blue);
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+  font-weight: 800;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.account-chat-header-info h3 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  color: var(--navy);
+  line-height: 1.2;
+}
+
+.account-chat-header-info p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.account-chat-close {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--navy);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.account-chat-close:hover {
+  background: var(--cream);
+  transform: rotate(90deg);
+}
+
+.account-chat-messages-wrap {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  -webkit-overflow-scrolling: touch;
+  background: #f8fafd;
+}
+
+.account-chat-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.chat-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--muted);
+}
+
+.chat-empty b {
+  display: block;
+  color: var(--navy);
+  margin-bottom: 8px;
+  font-size: 16px;
+}
+
+.chat-empty p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.chat-message {
+  max-width: 85%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  animation: chat-message-in 0.25s ease-out;
+}
+
+.chat-message.sender {
+  align-self: flex-end;
+  background: var(--blue);
+  color: var(--white);
+  border-bottom-right-radius: 4px;
+}
+
+.chat-message:not(.sender) {
+  align-self: flex-start;
+  background: var(--white);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+}
+
+.chat-message span {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.chat-message:not(.sender) span {
+  color: var(--blue);
+}
+
+.chat-message.sender span {
+  color: #d7e2f4;
+}
+
+.chat-message p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.chat-message.sender p {
+  color: var(--white);
+}
+
+.chat-message small {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.chat-message.sender small {
+  opacity: 0.6;
+}
+
+.chat-message .chat-file-link {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--blue);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chat-message.sender .chat-file-link {
+  color: #d7e2f4;
+}
+
+@keyframes chat-message-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.account-chat-form {
+  flex-shrink: 0;
+  padding: 14px 20px 20px;
+  border-top: 1px solid var(--border);
+  background: var(--white);
+}
+
+.account-chat-input-group {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.account-chat-form input {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--text);
+}
+
+.account-chat-form button {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-size: 13px;
+  padding: 10px 18px;
+}
+
+@media (max-width: 767px) {
+  .account-chat-window {
+    max-height: 85vh;
+  }
+
+  .account-chat-header {
+    padding: 14px 16px 10px;
+  }
+
+  .account-chat-header-info h3 {
+    font-size: 16px;
+  }
+
+  .account-chat-header-info p {
+    font-size: 12px;
+  }
+
+  .account-chat-messages-wrap {
+    padding: 12px 16px;
+    gap: 10px;
+  }
+
+  .chat-message {
+    max-width: 90%;
+    font-size: 13px;
+    padding: 9px 12px;
+  }
+
+  .account-chat-form {
+    padding: 12px 16px 16px;
+  }
+
+  .account-chat-input-group {
+    gap: 6px;
+  }
+
+  .account-chat-form input {
+    font-size: 13px;
+    padding: 9px 12px;
+  }
+
+  .account-chat-form button {
+    font-size: 13px;
+    padding: 9px 16px;
+  }
+}
+
+/* ============================================================
    SCROLL LOCK — quand une fenêtre modale est ouverte,
    le fond ne scroll plus, seul le contenu de la fenêtre scrolle
    ============================================================ */

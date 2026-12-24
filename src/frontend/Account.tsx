@@ -440,11 +440,19 @@ export function Account() {
               )}
 
               {activePanel === 'chat' && (
-                <>
-                  <div className="account-chat-wrap">
-                    <div className="account-chat-messages account-modal-chat-messages">
+                <div className="account-chat-window">
+                  <div className="account-chat-header">
+                    <div className="account-chat-header-info">
+                      <span>Discussion directe</span>
+                      <h3>Parlez avec Master Empire</h3>
+                      <p>Envoyez votre message, l'administrateur vous répond directement.</p>
+                    </div>
+                    <button type="button" className="account-chat-close" onClick={() => setActivePanel(null)} aria-label="Fermer">×</button>
+                  </div>
+                  <div className="account-chat-messages-wrap">
+                    <div className="account-chat-messages">
                       {chatMessages.length === 0 ? (
-                        <div className="chat-empty"><b>Bonjour !</b><p>Vous pouvez poser votre question sur une formation, un service ou votre inscription.</p></div>
+                        <div className="chat-empty"><b>Bonjour !</b><p>Aucune conversation pour le moment. Écrivez votre premier message ci-dessous.</p></div>
                       ) : chatMessages.map((message) => (
                         <article key={message.id} className={`chat-message ${message.sender}`}>
                           <span>{message.sender === 'admin' ? 'Master Empire' : 'Vous'}</span>
@@ -454,13 +462,15 @@ export function Account() {
                         </article>
                       ))}
                     </div>
-                    <form className="account-chat-form" onSubmit={sendChatMessage}>
-                      <input value={chatDraft} onChange={(event) => setChatDraft(event.target.value)} maxLength={2000} placeholder="Écrivez votre message…" required />
-                      <input value={chatFileDraft} onChange={(event) => setChatFileDraft(event.target.value)} maxLength={500} placeholder="Lien vers un fichier (optionnel)" />
-                      <button className="btn btn-primary" disabled={chatSending}>{chatSending ? 'Envoi…' : 'Envoyer'}</button>
-                    </form>
                   </div>
-                </>
+                  <form className="account-chat-form" onSubmit={sendChatMessage}>
+                    <div className="account-chat-input-group">
+                      <input value={chatDraft} onChange={(event) => setChatDraft(event.target.value)} maxLength={2000} placeholder="Écrivez votre message…" required />
+                      <input value={chatFileDraft} onChange={(event) => setChatFileDraft(event.target.value)} maxLength={500} placeholder="Lien fichier (optionnel)" />
+                      <button type="submit" className="btn btn-primary send-btn" disabled={chatSending}>{chatSending ? 'Envoi…' : 'Envoyer'}</button>
+                    </div>
+                  </form>
+                </div>
               )}
             </section>
           </div>
