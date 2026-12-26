@@ -1,89 +1,18 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import {
-  Link,
-  NavLink,
-  Route,
-  Routes,
-  useLocation,
-  useNavigate,
-  useSearchParams
-} from 'react-router-dom';
-import { Admin } from './Admin';
-import { Account } from './Account';
+import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { api } from './api';
-import type { CatalogItem } from './types';
+import type { CatalogItem, Registration } from './types';
 
 const whatsappNumber = import.meta.env.VITE_WHATSAPP_NUMBER ?? '243995014865';
-type HomeImage = {
-  src: string;
-  alt: string;
-  fit: 'cover' | 'contain';
-  position?: string;
-  bg?: string;
-};
-
-const homeImages: HomeImage[] = [
-  { src: '/formation-presentiel.jpg', alt: 'Formation professionnelle en présentiel', fit: 'cover', position: 'center 20%' },
-  { src: '/master-empire-presentation.JPG', alt: 'Master Empire, centre de formation en technologie et langues', fit: 'contain', position: 'center', bg: '#f4f4f4' },
-  { src: '/formation-en-ligne.jpg', alt: 'Formation en ligne Master Empire', fit: 'cover', position: 'center center' },
-  { src: '/formation-4367.jpg', alt: 'Master Empire, formation professionnelle', fit: 'cover', position: 'center 22%' },
-  { src: '/formation-3140.jpg', alt: 'Cours en ligne Master Empire', fit: 'cover', position: 'center 18%' },
-  { src: '/formation-7160.jpg', alt: 'Cours d’anglais avec Master Empire', fit: 'cover', position: 'center 22%' },
-  { src: '/formation-7158.jpg', alt: 'Session de formation professionnelle', fit: 'cover', position: 'center 22%' },
-  { src: '/formation-7157.jpg', alt: 'Formation pratique avec Master Empire', fit: 'cover', position: 'center 18%' }
-];
-
-const languageKeywords = [
-  'langue', 'anglais', 'english', 'français', 'francais', 'french',
-  'espagnol', 'spanish', 'swahili', 'lingala', 'chinois', 'mandarin',
-  'arabe', 'arabic', 'allemand', 'german', 'portugais', 'portuguese',
-  'italien', 'italian', 'tshiluba', 'kikongo'
-];
-
-function isLanguageFormation(item: CatalogItem): boolean {
-  const category = item.category.toLocaleLowerCase('fr');
-  if (category.includes('informatique')) return false;
-  return languageKeywords.some((keyword) => category.includes(keyword));
-}
-
-type PoleKey = 'Langues' | 'Informatique' | 'Services';
-
-const poleDetails: Record<PoleKey, {
-  title: string;
-  icon: string;
-  description: string;
-  details: string;
-}> = {
-  Langues: {
-    title: 'LANGUES',
-    icon: 'LG',
-    description: 'Développez votre maîtrise des langues pour étudier, travailler et communiquer avec aisance.',
-    details: 'Découvrez toutes nos formations en langues et choisissez le programme adapté à votre niveau et à vos objectifs.'
-  },
-  Informatique: {
-    title: 'INFORMATIQUE',
-    icon: 'DEV',
-    description: 'Bureautique, développement web, réseaux, analyse de données et plus encore.',
-    details: 'Découvrez les formations numériques adaptées à votre niveau, avec des démonstrations, des exercices guidés et des projets concrets.'
-  },
-  Services: {
-    title: 'SERVICES',
-    icon: '✓',
-    description: 'Conseil, développement, traduction et accompagnement sur mesure.',
-    details: 'Choisissez un service et consultez ses informations détaillées avant de demander un accompagnement personnalisé.'
-  }
-};
+const websiteUrl = import.meta.env.VITE_WEBSITE_URL ?? 'https://master-empire.vercel.app';
 
 function Header() {
   const [open, setOpen] = useState(false);
-  const [accountMenu, setAccountMenu] = useState(false);
-  const accountMenuRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
 
   useEffect(() => {
     setOpen(false);
-    setAccountMenu(false);
   }, [location.pathname, location.search]);
 
   useEffect(() => {
@@ -111,58 +40,23 @@ function Header() {
     };
   }, [open]);
 
-  useEffect(() => {
-    if (!accountMenu) return;
-    const onPointerDown = (event: MouseEvent) => {
-      if (accountMenuRef.current && !accountMenuRef.current.contains(event.target as Node)) {
-        setAccountMenu(false);
-      }
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setAccountMenu(false);
-    };
-    document.addEventListener('mousedown', onPointerDown);
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', onPointerDown);
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [accountMenu]);
-
   return (
     <header className="site-header">
       <div className="container nav-wrap">
-        <Link to="/" className="brand" aria-label="Accueil Master Empire — Formations et Services">
+        <Link to="/" className="brand" aria-label="Accueil Master Empire — Enregistrement des clients">
           <img className="brand-mark" src="/logo.jpg" alt="" />
           <span className="brand-copy">
             <span className="brand-title"><strong>Master</strong> <span>Empire</span></span>
-            <small className="brand-tagline">Formations &amp; Services</small>
+            <small className="brand-tagline">Enregistrement &amp; Facturation</small>
           </span>
         </Link>
         <nav className="nav-desktop" aria-label="Navigation principale">
           <NavLink to="/" end className="nav-link">Accueil</NavLink>
           <NavLink to="/formations" className="nav-link">Formations</NavLink>
           <NavLink to="/services" className="nav-link">Services</NavLink>
-          <NavLink to="/inscription" className="nav-link">S'inscrire</NavLink>
-          <div ref={accountMenuRef} className={accountMenu ? 'account-menu open' : 'account-menu'}>
-            <button type="button" className="account-menu-trigger" onClick={() => setAccountMenu(!accountMenu)} aria-expanded={accountMenu} aria-haspopup="menu">
-              <span aria-hidden="true">👤</span>
-              <span>Compte</span>
-              <b aria-hidden="true">⌄</b>
-            </button>
-            <div className="account-menu-panel" role="menu">
-              <span>Accès à votre espace</span>
-              <Link to="/compte" className="account-menu-item" role="menuitem" onClick={() => setAccountMenu(false)}>
-                <b aria-hidden="true">＋</b>
-                <div><strong>Créer un compte</strong><small>Rejoignez Master Empire</small></div>
-              </Link>
-              <Link to="/compte?mode=login" className="account-menu-item" role="menuitem" onClick={() => setAccountMenu(false)}>
-                <b aria-hidden="true">→</b>
-                <div><strong>J’ai déjà un compte</strong><small>Accéder à mon espace</small></div>
-              </Link>
-            </div>
-          </div>
-          <Link to="/admin" className="nav-link nav-admin-link"><img className="admin-avatar" src="/mr-pac.jpg" alt="" /><span>Mr PAC</span></Link>
+          <a href={websiteUrl} target="_blank" rel="noopener noreferrer" className="nav-link nav-site-link">
+            <span>🌐</span> Site Web
+          </a>
         </nav>
         <button type="button" className="nav-toggle" onClick={() => setOpen(!open)} aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'} aria-expanded={open} aria-controls="mobile-nav">
           <span /><span /><span />
@@ -189,18 +83,12 @@ function Header() {
                 <li><NavLink to="/" end onClick={() => setOpen(false)}><span>Accueil</span></NavLink></li>
                 <li><NavLink to="/formations" onClick={() => setOpen(false)}><span>Formations</span></NavLink></li>
                 <li><NavLink to="/services" onClick={() => setOpen(false)}><span>Services</span></NavLink></li>
-                <li><NavLink to="/inscription" onClick={() => setOpen(false)}><span>S'inscrire</span></NavLink></li>
-              </ul>
-              <div className="drawer-section-label">Votre espace</div>
-              <ul className="drawer-list">
-                <li><Link to="/compte" onClick={() => setOpen(false)}><span>Créer un compte</span></Link></li>
-                <li><Link to="/compte?mode=login" onClick={() => setOpen(false)}><span>J’ai déjà un compte</span></Link></li>
-                <li><Link to="/admin" onClick={() => setOpen(false)} className="drawer-admin-link"><img className="admin-avatar" src="/mr-pac.jpg" alt="" /><span>Mr PAC</span><b className="drawer-badge">Admin</b></Link></li>
+                <li><a href={websiteUrl} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}><span>🌐 Voir le site Web</span></a></li>
               </ul>
             </div>
             <div className="drawer-footer">
               <div className="drawer-footer-line" aria-hidden="true" />
-              <p>Apprendre, progresser et réussir avec des compétences concrètes.</p>
+              <p>Enregistrement des clients — Master Empire</p>
             </div>
           </nav>
         </>,
@@ -251,12 +139,12 @@ function Footer() {
             <img className="brand-mark" src="/logo.jpg" alt="" />
             <span className="brand-copy">
               <span className="brand-title"><strong>Master</strong> <span>Empire</span></span>
-              <small className="brand-tagline">Formations &amp; Services</small>
+              <small className="brand-tagline">Enregistrement &amp; Facturation</small>
             </span>
           </div>
-          <p>Apprendre, progresser et réussir avec des compétences concrètes.</p>
+          <p>Application d'enregistrement des clients — fonctionne hors ligne avec base de données locale.</p>
         </div>
-          <div><h3>Navigation</h3><Link to="/">Accueil</Link><Link to="/formations">Formations</Link><Link to="/services">Services</Link><Link to="/inscription">Inscription</Link></div>
+        <div><h3>Navigation</h3><Link to="/">Accueil</Link><Link to="/formations">Formations</Link><Link to="/services">Services</Link><a href={websiteUrl} target="_blank" rel="noreferrer">Site Web (Vercel)</a></div>
         <div><h3>Contact</h3><a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noreferrer">WhatsApp : +243 995014865</a><a href="mailto:eliemubana737@gmail.com">eliemubana737@gmail.com</a></div>
       </div>
       <p className="copyright">© 2027 Master Empire. Tous droits réservés.</p>
@@ -274,428 +162,236 @@ function Layout({ children }: { children: React.ReactNode }) {
       <a className="whatsapp-float" href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noreferrer" aria-label="Contacter Master Empire sur WhatsApp">
         <img src="/whatsapp-contact.jpeg" alt="" /><span>WhatsApp</span>
       </a>
-      <a className="gmail-float" href="mailto:eliemubana737@gmail.com" aria-label="Contacter Master Empire par Gmail">
-        <img src="/gmail-contact.png" alt="" /><span>Gmail</span>
-      </a>
     </>
   );
 }
 
 function Home() {
-  const [homeImageIndex, setHomeImageIndex] = useState(() =>
-    Math.floor(Math.random() * homeImages.length)
-  );
-  const [showNextStep, setShowNextStep] = useState(false);
-  const [selectedPole, setSelectedPole] = useState<PoleKey | null>(null);
-  const [formations, setFormations] = useState<CatalogItem[]>([]);
-  const [services, setServices] = useState<CatalogItem[]>([]);
-  const [catalogError, setCatalogError] = useState('');
+  const [catalog, setCatalog] = useState<CatalogItem[]>([]);
+  const [registrations, setRegistrations] = useState<Registration[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
 
-  useEffect(() => {
-    const interval = window.setInterval(() => {
-      setHomeImageIndex((current) => {
-        let next = current;
-        while (next === current) {
-          next = Math.floor(Math.random() * homeImages.length);
-        }
-        return next;
-      });
-    }, 4000);
-    return () => window.clearInterval(interval);
-  }, []);
+  const filteredCatalog = catalog.filter((item) => {
+    const q = searchQuery.toLowerCase().trim();
+    if (!q) return true;
+    return (
+      item.title.toLowerCase().includes(q) ||
+      (item.short_description && item.short_description.toLowerCase().includes(q)) ||
+      item.type.toLowerCase().includes(q) ||
+      (item.price && item.price.toLowerCase().includes(q))
+    );
+  });
 
   useEffect(() => {
     Promise.all([
       api<CatalogItem[]>('/api/catalog?type=formation'),
-      api<CatalogItem[]>('/api/catalog?type=service')
+      api<CatalogItem[]>('/api/catalog?type=service'),
+      api<Registration[]>('/api/registrations/recent')
     ])
-      .then(([formationItems, serviceItems]) => {
-        setFormations(formationItems);
-        setServices(serviceItems);
+      .then(([formations, services, recent]) => {
+        setCatalog([...formations, ...services]);
+        setRegistrations(recent as Registration[]);
+        setLoading(false);
       })
-      .catch((caught) => setCatalogError(caught instanceof Error ? caught.message : 'Chargement impossible.'));
+      .catch((caught) => {
+        setError(caught instanceof Error ? caught.message : 'Chargement impossible.');
+        setLoading(false);
+      });
   }, []);
 
-  const poleItems = useMemo(() => {
-    if (selectedPole === 'Langues') {
-      return formations.filter(isLanguageFormation);
-    }
-    if (selectedPole === 'Informatique') {
-      return formations.filter((item) => item.category === 'Informatique');
-    }
-    return services;
-  }, [selectedPole, formations, services]);
-
   return (
-    <>
-      <section className="hero">
-        <div className="hero-glow" />
-        <div className="container hero-grid">
-          <div>
-            <span className="eyebrow">Welcome to Master Empire</span>
-            <h1>Des compétences utiles pour avancer concrètement.</h1>
-            <p>Formations pratiques en langues, informatique et accompagnement professionnel, avec des horaires flexibles.</p>
-            <div className="hero-actions">
-              <Link className="btn btn-primary" to="/inscription">S'inscrire maintenant</Link>
-              <Link className="btn btn-ghost" to="/formations">Voir les formations</Link>
+    <section className="home-page">
+      <section className="hero-register">
+        <div className="container hero-register-inner">
+          <div className="hero-register-copy">
+            <span className="eyebrow">Bienvenue chez Master Empire</span>
+            <h1>Enregistrez un nouveau client</h1>
+            <p>Enregistrez les souscriptions aux formations et services directement depuis cette application, même sans connexion Internet.</p>
+          </div>
+          <div className="hero-register-visual">
+            <img src="/logo.jpg" alt="Master Empire" className="hero-logo" />
+            <div className="hero-stats">
+              <div className="stat"><b>{registrations.length}</b><span>Inscrits</span></div>
+              <div className="stat"><b>{catalog.length}</b><span>Offres</span></div>
             </div>
           </div>
-          <div className="hero-card modern-showcase">
-            <div className="hero-photo" aria-roledescription="carrousel" aria-label="Galerie Master Empire">
-              {homeImages.map((image, index) => (
-                <div
-                  key={image.src}
-                  className={`hero-slide${index === homeImageIndex ? ' active' : ''}${image.fit === 'contain' ? ' is-contain' : ''}`}
-                  style={image.bg ? { backgroundColor: image.bg } : undefined}
-                  aria-hidden={index !== homeImageIndex}
-                >
-                  <img
-                    src={image.src}
-                    alt={index === homeImageIndex ? image.alt : ''}
-                    style={{
-                      objectFit: image.fit,
-                      objectPosition: image.position ?? 'center'
-                    }}
-                  />
+        </div>
+      </section>
+
+      {error && <div className="alert error">{error}</div>}
+
+      <section className="container register-section">
+        <div className="register-card">
+          <h2>Nouvelle inscription</h2>
+          <p className="subtitle">Remplissez les coordonnées du client et les détails du paiement.</p>
+          <ClientRegistrationForm catalog={catalog} onSuccess={(reg) => {
+            setRegistrations([reg, ...registrations]);
+          }} />
+        </div>
+
+        <div className="recent-card">
+          <h2>Inscriptions récentes</h2>
+          <p className="subtitle">Base de données locale — accessible hors ligne.</p>
+          {loading ? (
+            <p>Chargement…</p>
+          ) : registrations.length === 0 ? (
+            <p>Aucune inscription pour le moment.</p>
+          ) : (
+            <div className="registrations-list">
+              {registrations.map((reg) => (
+                <div key={reg.id} className="registration-item">
+                  <div className="reg-info">
+                    <b>{reg.full_name}</b>
+                    <span>{reg.item_title}</span>
+                    <small>{reg.phone} · {reg.email || '—'}</small>
+                  </div>
+                  <div className="reg-payment">
+                    <span className={`badge badge-${reg.payment_status}`}>{reg.payment_status}</span>
+                    <div className="reg-amounts">
+                      <small>Total: {reg.total_amount}</small><br />
+                      <small>Payé: {reg.amount_paid}</small><br />
+                      <small>Reste: {reg.amount_remaining}</small>
+                    </div>
+                  </div>
+                  <div className="reg-actions">
+                    {!reg.invoice_number && (
+                      <button className="btn btn-primary btn-sm" onClick={() => generateInvoice(reg.id)}>
+                        Générer facture
+                      </button>
+                    )}
+                    {reg.invoice_number && (
+                      <span className="badge badge-complet">Facture {reg.invoice_number}</span>
+                    )}
+                  </div>
                 </div>
               ))}
-              <div className="photo-scrim" aria-hidden="true" />
-              <div className="photo-dots" aria-label="Choisir une photo">
-                {homeImages.map((image, index) => (
-                  <button
-                    key={image.src}
-                    type="button"
-                    className={index === homeImageIndex ? 'active' : ''}
-                    onClick={() => setHomeImageIndex(index)}
-                    aria-label={`Afficher la photo ${index + 1}`}
-                    aria-pressed={index === homeImageIndex}
-                  />
-                ))}
-              </div>
             </div>
-            <button type="button" className="showcase-content" onClick={() => setShowNextStep(true)} aria-label="Découvrir les compétences et résultats">
-              <span>Votre prochaine étape</span>
-              <h2>Compétences utiles.<br />Résultats concrets.</h2>
-              <div className="mini-cards"><div><b>03</b><small>Pôles d'expertise</small></div><div><b>+1</b><small>Projet pratique</small></div></div>
-              <small className="showcase-hint">Cliquer pour découvrir →</small>
-            </button>
-          </div>
+          )}
         </div>
       </section>
 
-      {showNextStep && (
-        <div className="modal-backdrop next-step-backdrop" onMouseDown={() => setShowNextStep(false)}>
-          <section className="next-step-modal" role="dialog" aria-modal="true" aria-labelledby="next-step-title" onMouseDown={(event) => event.stopPropagation()}>
-            <button type="button" className="modal-close" onClick={() => setShowNextStep(false)} aria-label="Fermer">×</button>
-            <div className="modal-accent" />
-            <span className="modal-category">Votre prochaine étape</span>
-            <h2 id="next-step-title">Des compétences utiles pour obtenir des résultats concrets</h2>
-            <p>Chez Master Empire, chaque parcours est pensé pour vous faire progresser rapidement avec des exercices pratiques et un accompagnement humain.</p>
-            <div className="next-step-actions">
-              <Link className="btn btn-primary" to="/formations">Voir les formations</Link>
-              <Link className="btn btn-ghost dark" to="/services">Découvrir les services</Link>
-            </div>
-          </section>
-        </div>
-      )}
-      <section className="section">
-        <div className="container">
-          <div className="section-heading"><span>Nos expertises</span><h2>Choisissez votre parcours</h2></div>
-          <div className="pole-grid">
-            {(Object.keys(poleDetails) as PoleKey[]).map((pole) => (
+      <section className="container catalog-section">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '20px' }}>
+          <h2>Catalogue des formations et services</h2>
+          <p className="subtitle" style={{ margin: 0 }}>Recherchez une formation ou un mot clé, puis sélectionnez une offre pour pré-remplir le formulaire.</p>
+          <div style={{ position: 'relative', marginTop: '10px', maxWidth: '500px', width: '100%' }}>
+            <input
+              type="search"
+              placeholder="🔍 Rechercher une formation (ex: Anglais, Informatique, Marketing, Gestion…)"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              style={{
+                width: '100%',
+                padding: '14px 18px',
+                fontSize: '15px',
+                borderRadius: '12px',
+                border: '1px solid var(--border)',
+                background: 'var(--white)',
+                color: 'var(--navy)',
+                outline: 'none',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
+                transition: 'border-color 0.2s, box-shadow 0.2s'
+              }}
+            />
+            {searchQuery && (
               <button
                 type="button"
-                key={pole}
-                className="pole-card pole-card-button"
-                onClick={() => setSelectedPole(pole)}
-                aria-haspopup="dialog"
-                aria-label={`Ouvrir les détails de ${poleDetails[pole].title}`}
-               >
-                 <h3>{poleDetails[pole].title}</h3>
-                <p>{poleDetails[pole].description}</p>
+                onClick={() => setSearchQuery('')}
+                style={{
+                  position: 'absolute',
+                  right: '14px',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  background: 'transparent',
+                  border: 'none',
+                  fontSize: '18px',
+                  cursor: 'pointer',
+                  color: 'var(--muted)'
+                }}
+                title="Effacer la recherche"
+              >
+                ✕
               </button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {selectedPole && (
-        <ExpertiseModal
-          pole={selectedPole}
-          items={poleItems}
-          error={catalogError}
-          onClose={() => setSelectedPole(null)}
-        />
-      )}
-      <section className="cta-band">
-        <div className="container cta-band-inner">
-          <div className="cta-band-copy">
-            <span className="cta-band-eyebrow">Passez à l’action</span>
-            <h2>Prêt à passer au niveau supérieur ?</h2>
-            <p>Inscrivez-vous en quelques instants et démarrez votre parcours avec Master Empire.</p>
-          </div>
-            <Link className="btn btn-primary cta-band-btn" to="/compte">Créer un compte</Link>
-        </div>
-      </section>
-    </>
-  );
-}
-
-function ExpertiseModal({
-  pole,
-  items,
-  error,
-  onClose
-}: {
-  pole: PoleKey;
-  items: CatalogItem[];
-  error: string;
-  onClose: () => void;
-}) {
-  const [activeItem, setActiveItem] = useState<CatalogItem | null>(null);
-  const details = poleDetails[pole];
-  const sortedItems = useMemo(
-    () => [...items].sort((a, b) => a.title.localeCompare(b.title, 'fr', { sensitivity: 'base' })),
-    [items]
-  );
-
-  useEffect(() => {
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', closeOnEscape);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', closeOnEscape);
-      document.body.style.overflow = '';
-    };
-  }, [onClose]);
-
-  return (
-    <div className="modal-backdrop" onMouseDown={onClose}>
-      <section className="formation-modal expertise-modal" role="dialog" aria-modal="true" aria-labelledby="expertise-modal-title" onMouseDown={(event) => event.stopPropagation()}>
-        <button className="modal-close" type="button" onClick={onClose} aria-label="Fermer la fenêtre" autoFocus>×</button>
-        <div className="modal-accent" />
-        <div className="expertise-modal-header">
-          <span className="modal-category">{activeItem ? details.title : 'Choisissez une offre'}</span>
-          <h2 id="expertise-modal-title">{activeItem ? activeItem.title : details.title}</h2>
-          <p className="modal-description">{activeItem ? activeItem.short_description : details.details}</p>
-        </div>
-
-        {activeItem ? (
-          <div className="expertise-detail-body">
-            <button type="button" className="expertise-back" onClick={() => setActiveItem(null)}>← Retour à la liste</button>
-            <div className="modal-details">
-              <span><b>Niveau</b>{activeItem.level ?? 'Tous niveaux'}</span>
-              {activeItem.duration && <span><b>Durée</b>{activeItem.duration}</span>}
-              <span><b>Prix</b>{activeItem.price ?? 'Sur devis'}</span>
-            </div>
-            <div className="modal-full-description"><h3>Description complète</h3><p>{activeItem.details}</p></div>
-            <Link className="btn btn-primary modal-offer-cta" to={`/inscription?type=${activeItem.type}&id=${activeItem.id}&title=${encodeURIComponent(activeItem.title)}`}>Choisir cette offre</Link>
-          </div>
-        ) : (
-          <div className="expertise-list-wrap">
-            {error && <div className="alert error">{error}</div>}
-            {!error && sortedItems.length === 0 && <p className="empty expertise-empty">Aucune offre disponible pour le moment.</p>}
-            {!error && sortedItems.length > 0 && (
-              <div className="expertise-list">
-                {sortedItems.map((item, index) => (
-                  <button type="button" key={item.id} onClick={() => setActiveItem(item)}>
-                    <span className="expertise-number">{String(index + 1).padStart(2, '0')}</span>
-                    <span className="expertise-item-copy"><b>{item.title}</b><small>{item.short_description}</small></span>
-                    <span className="expertise-arrow" aria-hidden="true">→</span>
-                  </button>
-                ))}
-              </div>
             )}
           </div>
-        )}
-      </section>
-    </div>
-  );
-}
-
-function CatalogTable({ items, onSelect }: { items: CatalogItem[]; onSelect: (item: CatalogItem) => void }) {
-  return (
-    <div className="catalog-table-wrap">
-      <table className="catalog-table responsive-table">
-        <thead><tr><th>Service</th><th>Catégorie</th><th>Niveau</th><th>Durée</th><th>Prix</th><th>Action</th></tr></thead>
-        <tbody>
-          {items.map((item) => (
-            <tr key={item.id}>
-              <td data-label="Service" className="cell-primary"><button type="button" className="catalog-title-button" onClick={() => onSelect(item)}>{item.title}</button><small>{item.short_description}</small></td>
-              <td data-label="Catégorie">{item.category}</td>
-              <td data-label="Niveau">{item.level ?? 'Tous niveaux'}</td>
-              <td data-label="Durée">{item.duration ?? 'À discuter'}</td>
-              <td data-label="Prix">{item.price ?? 'Sur devis'}</td>
-              <td data-label="Action" className="cell-actions"><Link className="btn btn-primary" to={`/inscription?type=${item.type}&id=${item.id}&title=${encodeURIComponent(item.title)}`}>Choisir</Link></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function DetailModal({ item, onClose }: { item: CatalogItem; onClose: () => void }) {
-  useEffect(() => {
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', closeOnEscape);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', closeOnEscape);
-      document.body.style.overflow = '';
-    };
-  }, [onClose]);
-
-  return (
-    <div className="modal-backdrop" onMouseDown={onClose}>
-      <section className="formation-modal" role="dialog" aria-modal="true" aria-labelledby="formation-modal-title" onMouseDown={(event) => event.stopPropagation()}>
-        <button className="modal-close" type="button" onClick={onClose} aria-label="Fermer la fenêtre" autoFocus>×</button>
-        <div className="modal-accent" />
-        <h2 id="formation-modal-title">{item.title}</h2>
-        <p className="modal-description">{item.short_description}</p>
-        <div className="modal-full-description"><h3>Description complète</h3><p>{item.details}</p></div>
-        <Link className="btn btn-primary" to={`/inscription?type=${item.type}&id=${item.id}&title=${encodeURIComponent(item.title)}`}>Choisir cette offre</Link>
-      </section>
-    </div>
-  );
-}
-
-function CatalogPage() {
-  const [params] = useSearchParams();
-  const [items, setItems] = useState<CatalogItem[]>([]);
-  const [category, setCategory] = useState('Tous');
-  const [search, setSearch] = useState('');
-  const [error, setError] = useState('');
-  const [selected, setSelected] = useState<CatalogItem | null>(null);
-
-  useEffect(() => {
-    api<CatalogItem[]>('/api/catalog?type=formation')
-      .then(setItems)
-      .catch((caught) => setError(caught instanceof Error ? caught.message : 'Chargement impossible.'));
-  }, []);
-
-  useEffect(() => {
-    const requested = params.get('category');
-    if (requested) setCategory(requested);
-  }, [params]);
-
-  const categories = useMemo(() => {
-    const available = new Set(items.map((item) => item.category));
-    const preferred = [
-      { key: 'Tous', label: 'Toutes les formations' },
-      { key: 'Anglais', label: 'Anglais' },
-      { key: 'Informatique', label: 'Informatique' },
-      { key: 'Autres formations', label: 'Autres' }
-    ];
-    const extras = Array.from(available)
-      .filter((name) => !preferred.some((option) => option.key === name))
-      .sort((a, b) => a.localeCompare(b, 'fr'))
-      .map((name) => ({ key: name, label: name }));
-    return [...preferred.filter((option) => option.key === 'Tous' || available.has(option.key)), ...extras];
-  }, [items]);
-
-  const filtered = useMemo(() => {
-    const query = search.trim().toLocaleLowerCase('fr');
-    return items
-      .filter((item) => category === 'Tous' || item.category === category)
-      .filter((item) => !query || `${item.title} ${item.short_description} ${item.category}`.toLocaleLowerCase('fr').includes(query))
-      .sort((a, b) => a.title.localeCompare(b.title, 'fr', { sensitivity: 'base' }));
-  }, [items, category, search]);
-
-  return (
-    <section className="page-section formation-page">
-      <div className="container">
-        <div className="page-heading"><span>Catalogue</span><h1>Choisissez votre formation</h1><p>Filtrez par catégorie, puis cliquez sur une formation numérotée pour afficher tous ses détails.</p></div>
-        <div className="filter-bar">
-          <div className="category-tabs">
-            {categories.map((option) => (
-              <button type="button" key={option.key} className={category === option.key ? 'active' : ''} onClick={() => setCategory(option.key)}>
-                {option.label}
-              </button>
-            ))}
-          </div>
-          <input type="search" placeholder="Rechercher une formation…" value={search} onChange={(event) => setSearch(event.target.value)} />
+          {searchQuery && (
+            <small style={{ color: 'var(--blue)', fontWeight: 600 }}>
+              {filteredCatalog.length} résultat{filteredCatalog.length > 1 ? 's' : ''} trouvé{filteredCatalog.length > 1 ? 's' : ''} pour "{searchQuery}"
+            </small>
+          )}
         </div>
-        {error && <div className="alert error">{error}</div>}
-        {!error && filtered.length === 0 && <p className="empty">Aucune formation ne correspond à votre recherche.</p>}
-        {!error && filtered.length > 0 && (
-          <div className="formation-numbered-list">
-            {filtered.map((item, index) => (
-              <button type="button" key={item.id} onClick={() => setSelected(item)}>
-                <span className="formation-number">{String(index + 1).padStart(2, '0')}</span>
-                <span className="formation-list-content">
-                  <span className="formation-category">{item.category}</span>
-                  <b>{item.title}</b>
-                  <small>{item.short_description}</small>
-                </span>
-                <span className="formation-arrow">→</span>
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-      {selected && <DetailModal item={selected} onClose={() => setSelected(null)} />}
+
+        <div className="catalog-grid">
+          {filteredCatalog.length === 0 ? (
+            <div style={{ gridColumn: '1 / -1', padding: '30px', textAlign: 'center', background: 'var(--white)', borderRadius: '16px', border: '1px solid var(--border)' }}>
+              <p style={{ margin: '0 0 8px', fontWeight: 600, color: 'var(--navy)' }}>Aucune formation ou service ne correspond à votre recherche.</p>
+              <small style={{ color: 'var(--muted)' }}>Essayez un autre mot-clé (ex: Langues, bureautique, web…).</small>
+            </div>
+          ) : (
+            filteredCatalog.map((item) => (
+              <div 
+                key={item.id} 
+                className="catalog-card"
+                style={{ cursor: 'pointer', transition: 'transform 0.2s, box-shadow 0.2s' }}
+                onClick={() => {
+                  setType(item.type);
+                  setItemId(String(item.id));
+                  window.scrollTo({ top: 400, behavior: 'smooth' });
+                }}
+                title="Cliquer pour pré-remplir le formulaire d'inscription"
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span className="catalog-tag">{item.type === 'formation' ? 'Formation' : 'Service'}</span>
+                  <span style={{ fontSize: '12px', color: 'var(--blue)', fontWeight: 600 }}>Sélectionner ➔</span>
+                </div>
+                <b>{item.title}</b>
+                <small>{item.short_description}</small>
+                <span className="catalog-price">{item.price ?? 'Sur devis'}</span>
+              </div>
+            ))
+          )}
+        </div>
+      </section>
+
+      <section className="container site-link-section">
+        <div className="site-link-card">
+          <h2>Consulter l'évolution sur le site Web</h2>
+          <p>Accédez à votre site hébergé sur Vercel pour voir l'évolution détaillée des souscriptions.</p>
+          <a href={websiteUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-large">
+            🌐 Ouvrir le site Web
+          </a>
+          <small className="site-note">Une connexion Internet est requise pour accéder au site Web.</small>
+        </div>
+      </section>
     </section>
   );
 }
 
-function ServicesPage() {
-  const [items, setItems] = useState<CatalogItem[]>([]);
-  const [error, setError] = useState('');
-  const [selected, setSelected] = useState<CatalogItem | null>(null);
-
-  useEffect(() => {
-    api<CatalogItem[]>('/api/catalog?type=service')
-      .then(setItems)
-      .catch((caught) => setError(caught instanceof Error ? caught.message : 'Chargement impossible.'));
-  }, []);
-
-  const sorted = useMemo(
-    () => [...items].sort((a, b) => a.title.localeCompare(b.title, 'fr', { sensitivity: 'base' })),
-    [items]
-  );
-
-  return (
-    <section className="page-section services-page">
-      <div className="container">
-        <div className="page-heading"><span>Services</span><h1>Des solutions adaptées à vos besoins</h1><p>Cliquez sur un titre pour consulter les détails du service.</p></div>
-        {error && <div className="alert error">{error}</div>}
-        {!error && sorted.length === 0 && <p className="empty">Aucun service disponible pour le moment.</p>}
-        {!error && sorted.length > 0 && <CatalogTable items={sorted} onSelect={setSelected} />}
-      </div>
-      {selected && <DetailModal item={selected} onClose={() => setSelected(null)} />}
-    </section>
-  );
+function generateInvoice(registrationId: number) {
+  fetch('/api/invoices', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ registrationId })
+  })
+    .then((r) => r.json())
+    .then((data) => {
+      if (data.invoiceNumber) {
+        alert(`Facture générée : ${data.invoiceNumber}`);
+        window.location.reload();
+      } else {
+        alert('Erreur lors de la génération de la facture.');
+      }
+    })
+    .catch(() => alert('Erreur lors de la génération de la facture.'));
 }
 
-type RegistrationResult = {
-  fullName: string;
-  itemTitle: string;
-  phone: string;
-  schedule: string;
-  whatsappNotification: 'sent' | 'failed';
-};
-
-function RegistrationPage() {
-  const [params] = useSearchParams();
-  const [catalog, setCatalog] = useState<CatalogItem[]>([]);
-  const [type, setType] = useState<'formation' | 'service'>(
-    params.get('type') === 'service' ? 'service' : 'formation'
-  );
-  const [itemId, setItemId] = useState(params.get('id') ?? '');
+function ClientRegistrationForm({ catalog, onSuccess }: { catalog: CatalogItem[]; onSuccess: (reg: Registration) => void }) {
+  const [type, setType] = useState<'formation' | 'service'>('formation');
+  const [itemId, setItemId] = useState<string>('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success'>('idle');
   const [error, setError] = useState('');
-  const [result, setResult] = useState<RegistrationResult | null>(null);
-
-  useEffect(() => {
-    api<CatalogItem[]>(`/api/catalog?type=${type}`)
-      .then(setCatalog)
-      .catch((caught) => setError(caught instanceof Error ? caught.message : 'Chargement impossible.'));
-  }, [type]);
 
   const selectedItem = catalog.find((item) => String(item.id) === itemId);
 
@@ -704,90 +400,145 @@ function RegistrationPage() {
     setError('');
     setStatus('loading');
     const form = new FormData(event.currentTarget);
+    const fullName = String(form.get('fullName'));
+    const phone = String(form.get('phone'));
+    const email = String(form.get('email') ?? '').trim();
     const itemTitle = selectedItem?.title ?? String(form.get('itemTitle'));
+    const totalAmount = String(form.get('totalAmount'));
+    const amountPaid = String(form.get('amountPaid'));
+
     const payload = {
-      fullName: String(form.get('fullName')),
-      phone: String(form.get('phone')),
-      email: String(form.get('email') ?? '').trim(),
+      fullName,
+      phone,
+      email,
       itemType: type,
       itemId: itemId ? Number(itemId) : null,
       itemTitle,
-      currentLevel: type === 'formation' ? String(form.get('currentLevel')) : 'Non applicable',
-      preferredSchedule: String(form.get('preferredSchedule'))
+      currentLevel: type === 'formation' ? String(form.get('currentLevel')) : 'Non précisé',
+      preferredSchedule: String(form.get('preferredSchedule')),
+      totalAmount,
+      amountPaid,
+      paymentStatus: 'impayé'
     };
 
     try {
-      const response = await api<{ whatsappNotification: 'sent' | 'failed' }>('/api/registrations', {
+      const response = await api<Registration>('/api/registrations', {
         method: 'POST',
         body: JSON.stringify(payload)
       });
-      setResult({
-        fullName: payload.fullName,
-        itemTitle,
-        phone: payload.phone,
-        schedule: payload.preferredSchedule,
-        whatsappNotification: response.whatsappNotification
-      });
       setStatus('success');
+      onSuccess(response as unknown as Registration);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Erreur lors de l’inscription.');
+      setError(caught instanceof Error ? caught.message : 'Erreur lors de l\'enregistrement.');
       setStatus('idle');
     }
   }
 
-  const whatsappMessage = result
-    ? `Bonjour Master Empire, je viens de m'inscrire.\nNom : ${result.fullName}\nChoix : ${result.itemTitle}\nTéléphone : ${result.phone}\nCréneau : ${result.schedule}`
-    : '';
+  return (
+    <form onSubmit={submit}>
+      <div className="form-heading">
+        <h3>Informations client</h3>
+        <p>Les champs marqués * sont obligatoires.</p>
+      </div>
+      {error && <div className="alert error">{error}</div>}
+      <label>Nom complet *<input name="fullName" required minLength={2} /></label>
+      <div className="form-row">
+        <label>Téléphone *<input name="phone" required minLength={8} /></label>
+        <label>E-mail <small>(facultatif)</small><input name="email" type="email" /></label>
+      </div>
+      <div className="form-row">
+        <label>Type *<select value={type} onChange={(e) => { setType(e.target.value as 'formation' | 'service'); setItemId(''); }}>
+          <option value="formation">Formation</option>
+          <option value="service">Service</option>
+        </select></label>
+        <label>Offre *<select required value={itemId} onChange={(e) => setItemId(e.target.value)}>
+          <option value="">Sélectionnez…</option>
+          {catalog.map((item) => <option key={item.id} value={String(item.id)}>{item.title}</option>)}
+        </select></label>
+      </div>
+      {!itemId && <label>Précision de l'offre *<input name="itemTitle" required minLength={2} /></label>}
+      {type === 'formation' ? (
+        <div className="form-row">
+          <label>Niveau actuel <select name="currentLevel"><option value="">Débutant</option><option>Intermédiaire</option><option>Avancé</option></select></label>
+          <label>Créneau souhaité <select name="preferredSchedule"><option value="">Matin</option><option>Après-midi</option><option>Soir</option><option>Week-end</option></select></label>
+        </div>
+      ) : (
+        <label>Créneau souhaité <select name="preferredSchedule"><option value="">Matin</option><option>Après-midi</option><option>Soir</option><option>Week-end</option></select></label>
+      )}
+      <div className="form-row payment-row">
+        <label>Montant total (€) *<input name="totalAmount" type="number" step="0.01" min="0" required /></label>
+        <label>Montant payé/acompte (€) *<input name="amountPaid" type="number" step="0.01" min="0" required /></label>
+      </div>
+      <button className="btn btn-primary btn-full" disabled={status === 'loading'}>
+        {status === 'loading' ? 'Enregistrement…' : 'Enregistrer le client'}
+      </button>
+    </form>
+  );
+}
+
+function CatalogPage() {
+  const [items, setItems] = useState<CatalogItem[]>([]);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    api<CatalogItem[]>('/api/catalog')
+      .then(setItems)
+      .catch((caught) => setError(caught instanceof Error ? caught.message : 'Chargement impossible.'));
+  }, []);
 
   return (
-    <section className="page-section registration-page">
-      <div className="container registration-grid">
-        <aside><span>Inscription rapide</span><h1>Votre prochaine étape commence ici.</h1><p>Remplissez le formulaire. Notre équipe vous contacte pour confirmer les détails.</p></aside>
-        <div className="form-card">
-          {status === 'success' ? (
-            <div className="success">
-              <div className="success-icon">✓</div><h2>Inscription enregistrée !</h2>
-              <p>Merci {result?.fullName}. Votre demande pour <strong>{result?.itemTitle}</strong> a bien été reçue.</p>
-              <a className="btn btn-whatsapp" href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`} target="_blank" rel="noreferrer">Confirmez-nous sur WhatsApp</a>
-              <div className="form-row" style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: 10 }}>
-                <button className="btn btn-ghost dark" type="button" onClick={() => setStatus('idle')}>Faire une nouvelle inscription</button>
-                <Link className="btn btn-ghost dark" to="/">Retour à l'accueil</Link>
-              </div>
-            </div>
-          ) : (
-            <form onSubmit={submit}>
-              <div className="form-heading"><h2>Votre inscription</h2><p>Les champs marqués * sont obligatoires.</p></div>
-              {error && <div className="alert error">{error}</div>}
-              <label>Nom complet *<input name="fullName" required minLength={2} /></label>
-              <div className="form-row">
-                <label>Numéro WhatsApp *<input name="phone" required minLength={8} /></label>
-                <label>Adresse e-mail <small>(facultatif)</small><input name="email" type="email" /></label>
-              </div>
-              <div className="form-row">
-                <label>Je souhaite *
-                  <select value={type} onChange={(event) => { setType(event.target.value as 'formation' | 'service'); setItemId(''); }}>
-                    <option value="formation">Une formation</option><option value="service">Un service</option>
-                  </select>
-                </label>
-                <label>Choix précis *
-                  <select required value={itemId} onChange={(event) => setItemId(event.target.value)}>
-                    <option value="">Sélectionnez…</option>
-                    {catalog.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
-                  </select>
-                </label>
-              </div>
-              {!itemId && <label>Autre choix / précision *<input name="itemTitle" required minLength={2} /></label>}
-              {type === 'formation' ? (
-                <div className="form-row">
-                  <label>Niveau actuel *<select name="currentLevel" required><option value="">Sélectionnez…</option><option>Je veux commencer depuis le début</option><option>Débutant</option><option>Intermédiaire</option><option>Avancé</option></select></label>
-                  <label>Créneau souhaité *<select name="preferredSchedule" required><option value="">Sélectionnez…</option><option>Matin</option><option>Après-midi</option><option>Soir</option><option>Week-end</option><option>À discuter</option></select></label>
-                </div>
-              ) : (
-                <label>Créneau souhaité *<select name="preferredSchedule" required><option value="">Sélectionnez…</option><option>Matin</option><option>Après-midi</option><option>Soir</option><option>Week-end</option><option>À discuter</option></select></label>
-              )}
-              <button className="btn btn-primary submit" disabled={status === 'loading'}>{status === 'loading' ? 'Enregistrement…' : 'Valider mon inscription'}</button>
-            </form>
-          )}
+    <section className="page-section catalog-page">
+      <div className="container">
+        <div className="page-heading"><span>Catalogue</span><h1>Formations et Services</h1><p>Découvrez toutes nos offres disponibles.</p></div>
+        {error && <div className="alert error">{error}</div>}
+        <div className="catalog-table-wrap">
+          <table className="responsive-table">
+            <thead><tr><th>Offre</th><th>Type</th><th>Catégorie</th><th>Prix</th></tr></thead>
+            <tbody>
+              {items.map((item) => (
+                <tr key={item.id}>
+                  <td>{item.title}</td>
+                  <td>{item.type === 'formation' ? 'Formation' : 'Service'}</td>
+                  <td>{item.category}</td>
+                  <td>{item.price ?? 'Sur devis'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ServicesPage() {
+  const [items, setItems] = useState<CatalogItem[]>([]);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    api<CatalogItem[]>('/api/catalog?type=service')
+      .then(setItems)
+      .catch((caught) => setError(caught instanceof Error ? caught.message : 'Chargement impossible.'));
+  }, []);
+
+  return (
+    <section className="page-section services-page">
+      <div className="container">
+        <div className="page-heading"><span>Services</span><h1>Nos Services</h1><p>Accompagnement personnalisé pour vos projets.</p></div>
+        {error && <div className="alert error">{error}</div>}
+        <div className="catalog-table-wrap">
+          <table className="responsive-table">
+            <thead><tr><th>Service</th><th>Catégorie</th><th>Détails</th></tr></thead>
+            <tbody>
+              {items.map((item) => (
+                <tr key={item.id}>
+                  <td>{item.title}</td>
+                  <td>{item.category}</td>
+                  <td>{item.short_description}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -795,30 +546,16 @@ function RegistrationPage() {
 }
 
 function NotFound() {
-  const navigate = useNavigate();
-  useEffect(() => {
-    const timer = window.setTimeout(() => navigate('/'), 2500);
-    return () => window.clearTimeout(timer);
-  }, [navigate]);
-  return <section className="page-section"><div className="container empty"><h1>Page introuvable</h1><p>Vous allez être redirigé vers l'accueil.</p></div></section>;
+  return <section className="page-section"><div className="container empty"><h1>Page introuvable</h1><p>Utilisez le menu pour naviguer.</p></div></section>;
 }
 
 export default function App() {
   return (
     <Routes>
-      <Route path="/admin" element={<Admin />} />
-      <Route path="/compte" element={<Layout><Account /></Layout>} />
-      <Route path="*" element={
-        <Layout>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/formations" element={<CatalogPage />} />
-            <Route path="/services" element={<ServicesPage />} />
-            <Route path="/inscription" element={<RegistrationPage />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Layout>
-      } />
+      <Route path="/" element={<Layout><Home /></Layout>} />
+      <Route path="/formations" element={<Layout><CatalogPage /></Layout>} />
+      <Route path="/services" element={<Layout><ServicesPage /></Layout>} />
+      <Route path="*" element={<Layout><NotFound /></Layout>} />
     </Routes>
   );
 }

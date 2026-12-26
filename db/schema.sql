@@ -27,12 +27,41 @@ CREATE TABLE IF NOT EXISTS registrations (
   preferred_schedule TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'nouveau'
     CHECK (status IN ('nouveau', 'contacté', 'confirmé', 'annulé')),
+  total_amount TEXT NOT NULL DEFAULT '0',
+  amount_paid TEXT NOT NULL DEFAULT '0',
+  amount_remaining TEXT NOT NULL DEFAULT '0',
+  payment_status TEXT NOT NULL DEFAULT 'impayé'
+    CHECK (payment_status IN ('impayé', 'partiel', 'complet')),
+  invoice_number TEXT,
+  invoice_generated_at TEXT,
   user_id INTEGER,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (item_id) REFERENCES catalog_items(id) ON DELETE SET NULL,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
 );
+
+CREATE TABLE IF NOT EXISTS invoices (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  registration_id INTEGER NOT NULL,
+  invoice_number TEXT NOT NULL UNIQUE,
+  client_name TEXT NOT NULL,
+  client_phone TEXT NOT NULL,
+  client_email TEXT NOT NULL,
+  item_title TEXT NOT NULL,
+  item_type TEXT NOT NULL CHECK (item_type IN ('formation', 'service')),
+  total_amount TEXT NOT NULL,
+  amount_paid TEXT NOT NULL DEFAULT '0',
+  amount_remaining TEXT NOT NULL DEFAULT '0',
+  payment_status TEXT NOT NULL DEFAULT 'impayé'
+    CHECK (payment_status IN ('impayé', 'partiel', 'complet')),
+  generated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (registration_id) REFERENCES registrations(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_registrations_payment ON registrations(payment_status);
+CREATE INDEX IF NOT EXISTS idx_invoices_number ON invoices(invoice_number);
+CREATE INDEX IF NOT EXISTS idx_invoices_registration ON invoices(registration_id);
 
 CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

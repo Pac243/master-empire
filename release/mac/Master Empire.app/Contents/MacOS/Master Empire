@@ -1,0 +1,8 @@
+#!/bin/bash
+cd "/Users/mrpac/PAC/MES PROJET/master empire"
+mkdir -p data
+if ! pgrep -f "dist-server/server/index.js" > /dev/null; then
+  nohup node dist-server/server/index.js > /tmp/master-empire.log 2>&1 &
+  sleep 3
+fi
+open "http://localhost:3000"

@@ -94,6 +94,52 @@ async function initializeSchema() {
   if (await columnExists('users', 'updated_at') === false) {
     try { await execute('ALTER TABLE users ADD COLUMN updated_at TEXT DEFAULT CURRENT_TIMESTAMP'); } catch {}
   }
+
+  // migrations pour les nouveaux champs de paiement
+  const regColumns = await columnExists('registrations', 'total_amount');
+  if (!regColumns) {
+    try { await execute("ALTER TABLE registrations ADD COLUMN total_amount TEXT NOT NULL DEFAULT '0'"); } catch {}
+  }
+  if (!await columnExists('registrations', 'amount_paid')) {
+    try { await execute("ALTER TABLE registrations ADD COLUMN amount_paid TEXT NOT NULL DEFAULT '0'"); } catch {}
+  }
+  if (!await columnExists('registrations', 'amount_remaining')) {
+    try { await execute("ALTER TABLE registrations ADD COLUMN amount_remaining TEXT NOT NULL DEFAULT '0'"); } catch {}
+  }
+  if (!await columnExists('registrations', 'payment_status')) {
+    try { await execute("ALTER TABLE registrations ADD COLUMN payment_status TEXT NOT NULL DEFAULT 'impayé' CHECK (payment_status IN ('impayé', 'partiel', 'complet'))"); } catch {}
+  }
+  if (!await columnExists('registrations', 'invoice_number')) {
+    try { await execute('ALTER TABLE registrations ADD COLUMN invoice_number TEXT'); } catch {}
+  }
+  if (!await columnExists('registrations', 'invoice_generated_at')) {
+    try { await execute('ALTER TABLE registrations ADD COLUMN invoice_generated_at TEXT'); } catch {}
+  }
+  try { await execute('CREATE INDEX IF NOT EXISTS idx_registrations_payment ON registrations(payment_status)'); } catch {}
+
+  // table invoices
+  try {
+    await execute(`
+      CREATE TABLE IF NOT EXISTS invoices (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        registration_id INTEGER NOT NULL,
+        invoice_number TEXT NOT NULL UNIQUE,
+        client_name TEXT NOT NULL,
+        client_phone TEXT NOT NULL,
+        client_email TEXT NOT NULL,
+        item_title TEXT NOT NULL,
+        item_type TEXT NOT NULL CHECK (item_type IN ('formation', 'service')),
+        total_amount TEXT NOT NULL,
+        amount_paid TEXT NOT NULL DEFAULT '0',
+        amount_remaining TEXT NOT NULL DEFAULT '0',
+        payment_status TEXT NOT NULL DEFAULT 'impayé' CHECK (payment_status IN ('impayé', 'partiel', 'complet')),
+        generated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (registration_id) REFERENCES registrations(id) ON DELETE CASCADE
+      )
+    `);
+  } catch {}
+  try { await execute('CREATE INDEX IF NOT EXISTS idx_invoices_number ON invoices(invoice_number)'); } catch {}
+  try { await execute('CREATE INDEX IF NOT EXISTS idx_invoices_registration ON invoices(registration_id)'); } catch {}
 }
 
 const seedItems = [

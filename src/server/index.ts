@@ -79,8 +79,12 @@ const registrationSchema = z.object({
   itemType: z.enum(['formation', 'service']),
   itemId: z.coerce.number().int().positive().nullable(),
   itemTitle: z.string().trim().min(2).max(160),
-  currentLevel: z.string().trim().min(2).max(100),
-  preferredSchedule: z.string().trim().min(2).max(120)
+  currentLevel: z.string().trim().max(100).optional().default('Non précisé'),
+  preferredSchedule: z.string().trim().max(120).optional().default('À discuter'),
+  totalAmount: z.string().trim().min(1).max(50).default('0'),
+  amountPaid: z.string().trim().min(1).max(50).default('0'),
+  amountRemaining: z.string().trim().min(1).max(50).default('0'),
+  paymentStatus: z.enum(['impayé', 'partiel', 'complet']).default('impayé')
 });
 
 const accountSchema = z.object({
@@ -101,6 +105,19 @@ type AccountDbUser = {
   phone: string;
   email: string;
   status?: 'actif' | 'suspendu';
+};
+
+type RegistrationRow = {
+  id: number;
+  full_name: string;
+  phone: string;
+  email: string;
+  item_type: string;
+  item_title: string;
+  total_amount: string;
+  amount_paid: string;
+  amount_remaining: string;
+  payment_status: string;
 };
 
 function serializeAccountUser(user: AccountDbUser) {
@@ -230,22 +247,101 @@ app.post('/api/registrations', async (req, res) => {
   if (data.itemId && (!item || item.type !== data.itemType || item.title !== data.itemTitle)) {
     return res.status(400).json({ error: 'La formation ou le service sélectionné est invalide.' });
   }
+
+  const totalAmount = data.totalAmount || '0';
+  const amountPaid = data.amountPaid || '0';
+  const totalNum = Number(totalAmount.replace(/[^0-9.,]/g, '').replace(',', '.')) || 0;
+  const paidNum = Number(amountPaid.replace(/[^0-9.,]/g, '').replace(',', '.')) || 0;
+  const amountRemaining = Math.max(0, totalNum - paidNum).toFixed(2);
+
+  const paymentStatus = paidNum <= 0
+    ? 'impaye'
+    : paidNum >= totalNum
+      ? 'complet'
+      : 'partiel';
+
   const result = await db.prepare(`
     INSERT INTO registrations
-      (full_name, phone, email, item_type, item_id, item_title, current_level, preferred_schedule, user_id)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      (full_name, phone, email, item_type, item_id, item_title, current_level, preferred_schedule,
+       total_amount, amount_paid, amount_remaining, payment_status, user_id)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     data.fullName, data.phone, data.email, data.itemType, data.itemId,
-    data.itemTitle, data.currentLevel, data.preferredSchedule, getUserId(req) ?? null
+    data.itemTitle, data.currentLevel, data.preferredSchedule,
+    totalAmount, amountPaid, amountRemaining, paymentStatus, null
   );
+  const registrationId = Number(result.lastInsertRowid);
   eventBus.emit('change', 'registration');
   const whatsappNotification = await sendWhatsAppRegistrationNotification(data);
   res.status(201).json({
-    id: Number(result.lastInsertRowid),
+    id: registrationId,
+    totalAmount,
+    amountPaid,
+    amountRemaining,
+    paymentStatus,
     whatsappNotification: whatsappNotification.sent ? 'sent' : 'failed'
   });
-
 });
+
+app.get('/api/registrations/recent', async (_req, res) => {
+  const rows = await db.prepare(`
+    SELECT id, full_name, phone, email, item_type, item_title, current_level, preferred_schedule,
+           total_amount, amount_paid, amount_remaining, payment_status, invoice_number, invoice_generated_at, status, created_at
+    FROM registrations
+    ORDER BY created_at DESC
+    LIMIT 50
+  `).all();
+  res.json(rows);
+});
+
+app.post('/api/invoices', async (req, res) => {
+  const { registrationId } = req.body;
+  if (!registrationId) {
+    return res.status(400).json({ error: 'Identifiant d’inscription requis.' });
+  }
+  const registration = await db.prepare(`
+    SELECT id, full_name, phone, email, item_type, item_title, total_amount, amount_paid, amount_remaining, payment_status
+    FROM registrations WHERE id = ?
+  `).get(registrationId) as RegistrationRow;
+  if (!registration) {
+    return res.status(404).json({ error: 'Inscription introuvable.' });
+  }
+
+  const invoiceNumber = `ME-${String(registration.id).padStart(6, '0')}-${Date.now().toString(36).toUpperCase()}`;
+  const now = new Date().toISOString();
+
+  await db.batch([
+    {
+      sql: `INSERT INTO invoices
+        (registration_id, invoice_number, client_name, client_phone, client_email, item_title, item_type,
+         total_amount, amount_paid, amount_remaining, payment_status, generated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      args: [
+        registration.id, invoiceNumber, registration.full_name, registration.phone, registration.email,
+        registration.item_title, registration.item_type, registration.total_amount,
+        registration.amount_paid, registration.amount_remaining, registration.payment_status, now
+      ]
+    },
+    {
+      sql: `UPDATE registrations SET invoice_number = ?, invoice_generated_at = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+      args: [invoiceNumber, now, registration.id]
+    }
+  ]);
+  eventBus.emit('change', 'registration');
+  res.status(201).json({ invoiceNumber, registrationId: Number(registration.id) });
+});
+
+app.get('/api/invoices', async (_req, res) => {
+  const rows = await db.prepare(`
+    SELECT i.id, i.registration_id, i.invoice_number, i.client_name, i.client_phone, i.client_email,
+           i.item_title, i.item_type, i.total_amount, i.amount_paid, i.amount_remaining,
+           i.payment_status, i.generated_at
+    FROM invoices i
+    ORDER BY i.generated_at DESC
+  `).all();
+  res.json(rows);
+});
+
 
 app.post('/api/account/signup', async (req, res) => {
   const parsed = accountSchema.safeParse(req.body);

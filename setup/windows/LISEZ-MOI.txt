@@ -1,0 +1,18 @@
+Master Empire — Setup Windows
+================================
+
+Ce pack installe l'application Master Empire (https://master-empire.vercel.app)
+sur votre ordinateur Windows avec son logo officiel (icone multi-tailles .ico).
+
+Comment installer :
+1. Extrayez tout le contenu de ce fichier ZIP dans un dossier.
+2. Double-cliquez sur "Installer-Master-Empire.bat".
+3. L'application est ajoutee sur votre Bureau et dans le Menu Demarrer.
+4. Double-cliquez sur "Master Empire" pour l'ouvrir dans une fenetre dediee
+   (sans barre d'adresse du navigateur).
+
+Desinstallation :
+Double-cliquez simplement sur "Desinstaller-Master-Empire.bat".
+
+Icone incluse :
+master-empire.ico (16x16, 32x32, 48x48, 64x64, 128x128, 256x256 px).
