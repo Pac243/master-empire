@@ -44,7 +44,17 @@ function Header() {
     <header className="site-header">
       <div className="container nav-wrap">
         <Link to="/" className="brand" aria-label="Accueil Master Empire — Enregistrement des clients">
-          <img className="brand-mark" src="/logo.jpg" alt="" />
+          <div className="brand-logo-wrap" style={{ position: 'relative', display: 'inline-block' }}>
+            <img className="brand-mark" src="/logo.jpg" alt="" />
+            <svg className="santa-hat-brand" viewBox="0 0 64 64" aria-hidden="true" style={{ position: 'absolute', top: '-14px', right: '-12px', width: '32px', height: '32px', transform: 'rotate(15deg)', filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.25))', zIndex: 5 }}>
+              {/* Pompon */}
+              <circle cx="50" cy="14" r="6" fill="#ffffff" />
+              {/* Fourrure repliée */}
+              <path d="M22 42c6-4 18-5 26-2 3 1 4 4 1 7s-6 3-10 3c-8 0-14-3-17-8z" fill="#ffffff" />
+              {/* Corps rouge du bonnet */}
+              <path d="M24 42C21 34 26 22 44 14c2-1 4 2 2 4-12 7-18 16-22 24z" fill="#dc2626" />
+            </svg>
+          </div>
           <span className="brand-copy">
             <span className="brand-title"><strong>Master</strong> <span>Empire</span></span>
             <small className="brand-tagline">Enregistrement &amp; Facturation</small>
@@ -69,7 +79,14 @@ function Header() {
             <div className="drawer-bg-pattern" aria-hidden="true" />
             <div className="drawer-header">
               <div className="drawer-brand-group">
-                <img className="drawer-logo" src="/logo.jpg" alt="" />
+                <div style={{ position: 'relative', display: 'inline-block' }}>
+                  <img className="drawer-logo" src="/logo.jpg" alt="" />
+                  <svg viewBox="0 0 64 64" aria-hidden="true" style={{ position: 'absolute', top: '-12px', right: '-10px', width: '28px', height: '28px', transform: 'rotate(15deg)', filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.25))', zIndex: 5 }}>
+                    <circle cx="50" cy="14" r="6" fill="#ffffff" />
+                    <path d="M22 42c6-4 18-5 26-2 3 1 4 4 1 7s-6 3-10 3c-8 0-14-3-17-8z" fill="#ffffff" />
+                    <path d="M24 42C21 34 26 22 44 14c2-1 4 2 2 4-12 7-18 16-22 24z" fill="#dc2626" />
+                  </svg>
+                </div>
                 <div className="drawer-brand-copy">
                   <div className="drawer-brand"><strong>Master</strong> <span>Empire</span></div>
                   <small className="drawer-subtitle">Formations &amp; Services</small>
@@ -211,7 +228,14 @@ function Home() {
             <p>Enregistrez les souscriptions aux formations et services directement depuis cette application, même sans connexion Internet.</p>
           </div>
           <div className="hero-register-visual">
-            <img src="/logo.jpg" alt="Master Empire" className="hero-logo" />
+            <div style={{ position: 'relative', display: 'inline-block' }}>
+              <img src="/logo.jpg" alt="Master Empire" className="hero-logo" />
+              <svg viewBox="0 0 64 64" aria-hidden="true" style={{ position: 'absolute', top: '-16px', right: '-14px', width: '48px', height: '48px', transform: 'rotate(15deg)', filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.3))', zIndex: 5 }}>
+                <circle cx="50" cy="14" r="6" fill="#ffffff" />
+                <path d="M22 42c6-4 18-5 26-2 3 1 4 4 1 7s-6 3-10 3c-8 0-14-3-17-8z" fill="#ffffff" />
+                <path d="M24 42C21 34 26 22 44 14c2-1 4 2 2 4-12 7-18 16-22 24z" fill="#dc2626" />
+              </svg>
+            </div>
             <div className="hero-stats">
               <div className="stat"><b>{registrations.length}</b><span>Inscrits</span></div>
               <div className="stat"><b>{catalog.length}</b><span>Offres</span></div>
