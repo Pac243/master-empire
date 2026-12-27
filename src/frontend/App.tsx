@@ -379,16 +379,7 @@ function Home() {
         </div>
       </section>
 
-      <section className="container site-link-section">
-        <div className="site-link-card">
-          <h2>Consulter l'évolution sur le site Web</h2>
-          <p>Accédez à votre site hébergé sur Vercel pour voir l'évolution détaillée des souscriptions.</p>
-          <a href={websiteUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-large">
-            🌐 Ouvrir le site Web
-          </a>
-          <small className="site-note">Une connexion Internet est requise pour accéder au site Web.</small>
-        </div>
-      </section>
+
     </section>
   );
 }
