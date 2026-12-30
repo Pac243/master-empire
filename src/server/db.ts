@@ -86,8 +86,9 @@ async function initializeSchema() {
     try { await execute("ALTER TABLE users ADD COLUMN status TEXT NOT NULL DEFAULT 'actif' CHECK (status IN ('actif', 'suspendu'))"); } catch {}
   }
 
-  try { await execute('CREATE TABLE IF NOT EXISTS page_views (id INTEGER PRIMARY KEY AUTOINCREMENT, ip TEXT, day TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)'); } catch {}
-  try { await execute('CREATE UNIQUE INDEX IF NOT EXISTS idx_page_views_ip_day ON page_views(ip, day)'); } catch {}
+  if (await columnExists('messages', 'file_url') === false) {
+    try { await execute('ALTER TABLE messages ADD COLUMN file_url TEXT'); } catch {}
+  }
   try { await execute('CREATE TABLE IF NOT EXISTS message_reads (user_id INTEGER NOT NULL, message_id INTEGER NOT NULL, PRIMARY KEY(user_id, message_id))'); } catch {}
 
   if (await columnExists('users', 'updated_at') === false) {

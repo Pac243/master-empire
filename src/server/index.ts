@@ -22,15 +22,6 @@ const port = Number(process.env.PORT ?? 3000);
 const production = process.env.NODE_ENV === 'production';
 const eventBus = new EventEmitter();
 
-app.use((req, res, next) => {
-  if (req.method === 'GET' && !req.path.startsWith('/api/')) {
-    const ip = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.socket.remoteAddress || 'unknown';
-    const day = new Date().toISOString().slice(0, 10);
-    db.prepare(`INSERT OR IGNORE INTO page_views (ip, day) VALUES (?, ?)`).run(ip, day).catch(() => {});
-  }
-  next();
-});
-
 if (production && !process.env.SESSION_SECRET) {
   throw new Error('SESSION_SECRET est requis en production.');
 }
@@ -540,12 +531,6 @@ app.post('/api/admin/logout', requireAdmin, (req, res) => {
 });
 
 app.get('/api/admin/me', requireAdmin, (_req, res) => res.json({ authenticated: true }));
-
-app.get('/api/admin/visitors', requireAdmin, async (_req, res) => {
-  const total = await db.prepare(`SELECT COUNT(DISTINCT ip) AS count FROM page_views`).get() as { count: number };
-  const today = await db.prepare(`SELECT COUNT(DISTINCT ip) AS count FROM page_views WHERE day = ?`).get(new Date().toISOString().slice(0, 10)) as { count: number };
-  res.json({ total: total.count, today: today.count });
-});
 
 app.get('/api/admin/users', requireAdmin, async (_req, res) => {
   const rows = await db.prepare(`
